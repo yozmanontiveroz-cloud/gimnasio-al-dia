@@ -1,7 +1,7 @@
 /* Gimnasio al Día — service worker de la versión instalable.
    Guarda la app en el equipo en la primera visita para que después abra aunque no haya conexión.
    Solo sirve archivos de su misma carpeta; los datos del gimnasio no pasan por aquí. */
-var VERSION = "43fd6e0c6aa6";
+var VERSION = "138b5a5461e0";
 var CACHE = "gimnasio-al-dia-" + VERSION;
 var ARCHIVOS = ["index.html", "demo.html", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
 
