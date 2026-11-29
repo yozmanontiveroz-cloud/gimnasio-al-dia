@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Gimnasio al Día</title>
+<meta name="description" content="Recepción teclea la cédula y en 2 segundos sabe si el socio está al día o cuánto debe, en dólares y en bolívares. Pago único.">
+<link rel="icon" href="app/icono-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #f4f5f7; color: #1d2430; font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+  img, video { max-width: 100%; display: block; }
+  .ancho { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+  header { background: #111827; color: #fff; padding: 12px 0; }
+  header .ancho { display: flex; align-items: center; gap: 10px; }
+  header img { width: 32px; height: 32px; border-radius: 8px; }
+  header b { font-size: 18px; letter-spacing: .01em; }
+  .tapa { background: #111827; color: #fff; padding: 20px 0 32px; }
+  h1 { font-size: 29px; line-height: 1.15; margin: 0 0 14px; font-weight: 800; }
+  h1 em { font-style: normal; color: #ff8a80; }
+  .tapa p { margin: 0 0 20px; font-size: 18px; color: #d7dbe2; }
+  h2 { font-size: 23px; line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
+  section { padding: 30px 0; }
+  section + section { border-top: 1px solid #e1e4ea; }
+  p { margin: 0 0 12px; }
+  .botones { display: grid; gap: 12px; }
+  .boton { display: block; text-align: center; text-decoration: none; font-weight: 800; font-size: 19px; padding: 17px 18px; border-radius: 14px; }
+  .boton.demo { background: #fff; color: #111827; border: 2px solid #fff; }
+  .boton.wa { background: #1a7f37; color: #fff; border: 2px solid #1a7f37; }
+  section .boton.demo { background: #111827; color: #fff; border-color: #111827; }
+  .boton small { display: block; font-weight: 500; font-size: 14px; margin-top: 2px; opacity: .85; }
+  .video { background: #000; border-radius: 16px; overflow: hidden; max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16; }
+  .video video { width: 100%; height: 100%; }
+  .nota { font-size: 15px; color: #586172; }
+  .centro { text-align: center; }
+  .paso { display: grid; gap: 14px; margin: 0 0 30px; }
+  .paso:last-child { margin-bottom: 0; }
+  .paso h3 { margin: 0 0 6px; font-size: 20px; }
+  .paso h3 span { display: inline-block; min-width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; background: #b3261e; color: #fff; font-size: 16px; margin-right: 8px; }
+  .paso p { margin: 0; }
+  .fotos { display: flex; gap: 10px; justify-content: center; }
+  .fotos picture { display: block; flex: 0 1 280px; min-width: 0; }
+  .fotos img { width: 100%; height: auto; border-radius: 14px; border: 1px solid #cfd4dc; background: #fff; box-shadow: 0 2px 10px rgba(17,24,39,.08); }
+  .fotos.dos picture { flex: 1 1 0; max-width: 240px; }
+  .tapa .para { margin: 0 0 8px; font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8fd19e; }
+  @media (max-width: 759px) {
+    .fotos.dos { flex-direction: column; align-items: center; gap: 14px; }
+    .fotos.dos picture { flex: none; width: 100%; max-width: 280px; }
+  }
+  .cuenta { background: #fff; border-left: 5px solid #1a7f37; border-radius: 10px; padding: 16px; }
+  .cuenta b { white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  td { padding: 13px 14px; border-bottom: 1px solid #e1e4ea; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.p { text-align: right; font-weight: 800; font-size: 20px; white-space: nowrap; }
+  td.p small { display: block; font-size: 13px; font-weight: 500; color: #586172; }
+  ol.entrega { margin: 0; padding: 0; list-style: none; counter-reset: e; }
+  ol.entrega li { counter-increment: e; position: relative; padding: 0 0 12px 44px; }
+  ol.entrega li::before { content: counter(e); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; background: #111827; color: #fff; font-weight: 800; }
+  .garantia { background: #fff; border: 2px solid #1a7f37; border-radius: 12px; padding: 16px; }
+  .garantia h2 { color: #1a7f37; }
+  .final { background: #111827; color: #fff; }
+  .final h2 { color: #fff; }
+  .final p { color: #d7dbe2; }
+  .final .boton.demo { background: #fff; color: #111827; border-color: #fff; }
+  footer { padding: 20px 0 28px; font-size: 14px; color: #586172; text-align: center; }
+  @media (min-width: 760px) {
+    h1 { font-size: 40px; }
+    .botones { grid-template-columns: 1fr 1fr; }
+    .paso { grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
+    .paso.dos-fotos { grid-template-columns: 1fr 1.2fr; }
+  }
+</style>
+</head>
+<body>
+
+<header><div class="ancho"><img src="app/icono-192.png" width="32" height="32" alt=""><b>Gimnasio al Día</b></div></header>
+
+<div class="tapa">
+  <div class="ancho">
+    <p class="para">Para dueños de gimnasio</p>
+    <h1>¿Cuántos socios entran con la mensualidad <em>vencida</em> sin que nadie lo note?</h1>
+    <p>Con Gimnasio al Día, recepción teclea la cédula y en 2 segundos sabe si el socio está al día o cuánto debe, en dólares y en bolívares a la tasa del día.</p>
+    <div class="botones">
+      <a class="boton demo" href="app/demo.html">Probar la demo<small>Se abre aquí mismo, con un gimnasio de ejemplo</small></a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="ancho">
+    <h2 class="centro">Míralo en 1 minuto</h2>
+    <div class="video">
+      <video controls preload="metadata" playsinline poster="medios/portada.jpg" width="540" height="960">
+        <source src="medios/gimnasio-al-dia-demo.mp4" type="video/mp4">
+        Tu teléfono no puede mostrar el video aquí. <a href="medios/gimnasio-al-dia-demo.mp4">Ábrelo aparte</a>.
+      </video>
+    </div>
+    <p class="nota centro" style="margin-top:10px">Dura 57 segundos y pesa 10 MB. Si estás con datos, quizás prefieras verlo con wifi.</p>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>Cómo funciona, en 4 pasos</h2>
+    <p class="nota">Capturas reales de la app con el gimnasio de ejemplo «Titán Gym (DEMO)». Los socios son inventados.</p>
+
+    <div class="paso">
+      <div>
+        <h3><span>1</span>La puerta avisa</h3>
+        <p>Tecleas la cédula. Sale verde si está al día. Sale rojo si debe, con el monto en dólares y en bolívares a la tasa del día. Desde ahí mismo cobras o le avisas.</p>
+      </div>
+      <div class="fotos"><picture><source type="image/webp" srcset="medios/rojo.webp"><img src="medios/rojo.jpg" width="600" height="1298" loading="lazy" alt="Pantalla en rojo: VENCIDA, venció hace 6 días, debe 25 dólares o su monto en bolívares"></picture></div>
+    </div>
+
+    <div class="paso">
+      <div>
+        <h3><span>2</span>Cobras como cobras hoy</h3>
+        <p>Parte en efectivo y parte por Pago Móvil o Zelle. Te dice lo que falta y el vuelto. Cada pago queda guardado con su tasa.</p>
+      </div>
+      <div class="fotos"><picture><source type="image/webp" srcset="medios/cobro.webp"><img src="medios/cobro.jpg" width="600" height="1298" loading="lazy" alt="Cobro mixto: 10 dólares en efectivo y el resto por Pago Móvil, con el vuelto calculado"></picture></div>
+    </div>
+
+    <div class="paso">
+      <div>
+        <h3><span>3</span>Los vencidos, con un toque</h3>
+        <p>La lista de los que deben y cuánto suman. Un botón abre WhatsApp con el recordatorio ya escrito, y sale desde el WhatsApp del gimnasio.</p>
+      </div>
+      <div class="fotos"><picture><source type="image/webp" srcset="medios/vencidos.webp"><img src="medios/vencidos.jpg" width="600" height="1298" loading="lazy" alt="Lista de vencidos con el total por cobrar y un botón de WhatsApp por socio"></picture></div>
+    </div>
+
+    <div class="paso dos-fotos">
+      <div>
+        <h3><span>4</span>La caja del día y el contador</h3>
+        <p>Lo cobrado por método y por moneda. Recepción te manda el resumen del día por WhatsApp con un toque, con la lista de pagos móviles y su referencia para comprobarlos en el banco.</p>
+        <p style="margin-top:8px">El contador te dice cuántos vencidos detectó la puerta en la semana y en el mes, cuánto dinero es y cuántos ya pagaron.</p>
+      </div>
+      <div class="fotos dos">
+        <picture><source type="image/webp" srcset="medios/caja.webp"><img src="medios/caja.jpg" width="600" height="1298" loading="lazy" alt="Caja del día: total cobrado, pagos móviles por verificar en el banco con su referencia y el botón para mandar el cierre por WhatsApp"></picture>
+        <picture><source type="image/webp" srcset="medios/contador.webp"><img src="medios/contador.jpg" width="600" height="1298" loading="lazy" alt="Contador de la puerta: vencidos detectados esta semana y este mes, y cuántos pagaron"></picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>La cuenta</h2>
+    <div class="cuenta">
+      <p>Un gimnasio de 150 socios a 25 USD factura <b>3.750 USD al mes</b>. Si la puerta hace pagar a tiempo a 6 socios que hoy se escapan, son <b>150 USD el primer mes</b>: lo mismo que cuesta la instalación.</p>
+      <p class="nota" style="margin:0">Es un ejemplo, no una promesa. El contador mide la cifra real de tu gimnasio.</p>
+    </div>
+    <p style="margin-top:16px">Los sistemas que se pagan por mes cobran entre 14 y 30 USD cada mes, con tarjeta. Esto se paga una vez. Va en la laptop o el teléfono de recepción y, después de abrirla la primera vez, sigue funcionando aunque se vaya el internet.</p>
+    <p>Los datos de tus socios son tuyos y se quedan en tu equipo.</p>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>Precio</h2>
+    <table>
+      <tr><td>Hasta 150 socios</td><td class="p">150 USD<small>pago único</small></td></tr>
+      <tr><td>De 151 a 400 socios</td><td class="p">199 USD<small>pago único</small></td></tr>
+      <tr><td>Soporte opcional: cambios y ayuda por WhatsApp</td><td class="p">20 USD<small>al mes</small></td></tr>
+    </table>
+    <p style="margin-top:14px">Incluye la instalación, la carga de tus socios y 30 días de ayuda. Si después no tomas el soporte, la app sigue funcionando igual.</p>
+    <p>Pagas 50 % al empezar y 50 % al entregar.</p>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>Cómo se entrega</h2>
+    <ol class="entrega">
+      <li>Nos mandas tu lista de socios (Excel o foto del cuaderno) y el primer pago.</li>
+      <li>En 48 horas lo tienes instalado, con tus socios cargados.</li>
+      <li>Te enseñamos a usarlo en 15 minutos.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <div class="garantia">
+      <h2>Garantía</h2>
+      <p>Si a los 7 días de mandar tu lista no pasa las pruebas acordadas, te devolvemos el anticipo.</p>
+      <p class="nota" style="margin:0">Las pruebas: 3 cédulas con el color correcto (una al día, una vencida y una no registrada), un cobro mixto con vuelto y la caja del día cuadrada.</p>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="ancho">
+    <h2>Pruébala tú mismo</h2>
+    <p>En la demo, teclea la cédula 33333333 (un socio vencido), toca «Cobrar ahora» y mira la Caja. Nada de lo que hagas ahí se guarda.</p>
+    <div class="botones">
+      <a class="boton demo" href="app/demo.html">Probar la demo</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="ancho">Gimnasio al Día · Control de entrada y cobros para la recepción del gimnasio.</div></footer>
+
+</body>
+</html>
