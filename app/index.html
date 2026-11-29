@@ -24,7 +24,7 @@
       // igual que Motor.colorDeDireccion: se decodifica la dirección (?color=Az%75l también es azul)
       if (m) { try { c = decodeURIComponent(String(m[1]).replace(/\+/g, " ")).replace(/^\s+|\s+$/g, "").toLowerCase(); } catch (x) { c = ""; } }
     } else {
-      var suf = window.GAD_INSTALACION ? "." + String(window.GAD_INSTALACION).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : "";
+      var suf = window.GAD_INSTALACION ? "." + String(window.GAD_INSTALACION).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) : window.GAD_PAIS === "CO" ? ".co" : "";
       v = JSON.parse(window.localStorage.getItem("GimnasioAlDia" + suf + ".apariencia") || "null");
       if (v && typeof v === "object") { c = String(v.color || ""); t = String(v.tema || "claro"); }
     }
@@ -262,6 +262,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--peligro-bo
 .cifra-toca:hover{box-shadow:inset 0 0 0 1.5px var(--linea-fuerte)}
 .cifra-toca:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .hoy-cifras .cifra b{font-size:24px}
+.hoy-cifras .cifra-co{min-width:0}.hoy-cifras .cifra-co b{font-size:20px;overflow-wrap:anywhere} /* pesos: «$ 1.190.000» es más largo que «$325,00» */
 .hoy-tel,.pista-plegada{display:none}
 .pista-plegada{margin-top:2px}
 .pista-plegada summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-size:var(--t-chico);font-weight:700;color:var(--texto-2);list-style:none}
@@ -612,7 +613,7 @@ button,a,input,select,textarea,label,[data-accion]{touch-action:manipulation}
   <div class="marca"><svg class="logo" viewBox="26 14 48 72" aria-hidden="true" focusable="false"><rect class="logo-puerta" x="31" y="19" width="38" height="62" rx="6" fill="#1d9d55" stroke="#f5f7fb" stroke-width="6"/><polyline points="39.5,50.5 47,58 61,40.5" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="marca-txt"><strong id="cabGimnasio">Gimnasio al Día</strong><span id="cabFecha"></span></div></div>
   <nav id="nav" class="nav" aria-label="Pantallas">
     <button type="button" data-ir="puerta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><path d="M14 12v1"/></svg><span>Puerta</span></button>
-    <button type="button" data-ir="socios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.600-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400"/><path d="M18 14.800c1.900.800 3.100 2.600 3.500 5.200"/></svg><span>Socios</span></button>
+    <button type="button" data-ir="socios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.600-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400"/><path d="M18 14.800c1.900.800 3.100 2.600 3.500 5.200"/></svg><span id="navSociosTxt">Socios</span></button>
     <button type="button" data-ir="cobrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M14.800 9.300c-.500-1-1.500-1.500-2.800-1.500-1.700 0-2.800.9-2.800 2.100 0 2.900 5.800 1.300 5.800 4.300 0 1.300-1.200 2.200-3 2.200-1.500 0-2.600-.6-3.100-1.700"/><path d="M12 5.900v1.900M12 16.400v1.800"/></svg><span>Cobrar</span></button>
     <button type="button" data-ir="vencidos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2.500"/></svg><span>Vencidos</span><i id="navGlobo" class="globo" hidden></i></button>
     <button type="button" data-ir="caja"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10.500 20V5M16 20v-7"/><path d="M2.500 20h19"/></svg><span>Caja</span></button>
@@ -631,7 +632,7 @@ button,a,input,select,textarea,label,[data-accion]{touch-action:manipulation}
     <div class="puerta-rejilla">
       <div>
         <form id="puertaForm" class="puerta-busca" data-form="puerta" autocomplete="off">
-          <label for="puertaCampo" class="solo-lector">Cédula o nombre del socio</label>
+          <label for="puertaCampo" id="puertaCampoTxt" class="solo-lector">Cédula o nombre del socio</label>
           <input id="puertaCampo" class="campo-puerta" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cédula o nombre">
           <button type="submit" class="btn btn-primario btn-grande">Consultar</button>
         </form>
@@ -643,11 +644,11 @@ button,a,input,select,textarea,label,[data-accion]{touch-action:manipulation}
 
   <section id="p-socios" class="pantalla" hidden aria-label="Socios">
     <div class="barra-acciones">
-      <h1>Socios</h1>
+      <h1 id="sociosTitulo">Socios</h1>
       <button type="button" id="sociosNuevo" class="btn btn-primario" data-accion="socio-nuevo">Nuevo socio</button>
       <button type="button" id="sociosImportar" class="btn" data-accion="importar-abrir">Importar<span class="solo-ancho"> desde</span> Excel</button>
     </div>
-    <label for="sociosBuscar" class="solo-lector">Buscar socio</label>
+    <label for="sociosBuscar" id="sociosBuscarTxt" class="solo-lector">Buscar socio</label>
     <input id="sociosBuscar" type="search" data-entrada="socios-buscar" autocomplete="off" placeholder="Buscar por nombre, cédula o teléfono">
     <div id="sociosFiltros" class="chips" role="group" aria-label="Filtrar socios"></div>
     <div id="sociosLista"></div>
@@ -679,8 +680,18 @@ button,a,input,select,textarea,label,[data-accion]{touch-action:manipulation}
    - El motor no mira el reloj. `hoy` = "AAAA-MM-DD"; `ahora` = "AAAA-MM-DDTHH:MM:SS" (hora local).
      Para obtenerlos: Motor.ahora(new Date()). Donde se pide `hoy` también vale un `ahora`.
    - Dinero: SIEMPRE centavos enteros (2500 = 25,00). Motor.aCentavos("25,50") → 2550;
-     Motor.fmtDinero(2550,"USD") → "$25,50". Tasa = unidades de la moneda por 1 USD (número).
+     Motor.fmtDinero(2550,"USD") → "$25,50". Tasa = unidades de la moneda por 1 de la moneda base (número).
    - Monedas: "USD" (siempre), "Bs", "COP". Métodos de pago: Motor.METODOS.
+   - PAÍS (modo Colombia): estado.ajustes.pais = "CO" pone el gimnasio en pesos colombianos. Sin ese campo
+     (o con "VE") es Venezuela, exactamente como antes: dólares de base, con Bs y COP opcionales (la frontera).
+       VE: moneda base "USD"; no se guarda ningún campo «pais» (los datos y respaldos VE no cambian).
+       CO: moneda base "COP" y es la ÚNICA moneda: sin tasa, sin Bs, sin USD. Montos en céntimos de peso,
+           siempre múltiplos de 100 (el peso va sin centavos). Se muestran como «$ 120.000» (Motor.fmtMonto).
+           Métodos: Efectivo, Nequi, Bancolombia, Daviplata, Datáfono. Prefijo +57. «Afiliado» en vez de
+           «socio» en los textos que salen (Motor.voc). Datos y respaldos CO llevan esquema 2.
+     Los campos terminados en «Usd» (precioUsd, netoUsd, usd, totalUsd, debiaUsd…) quieren decir «en la
+     moneda base»: dólares en VE, pesos en CO. No se renombra ningún campo: los respaldos siguen sirviendo.
+     El país solo se cambia con cambiarPais, y no si ya hay cobros o entradas (no hay tasa histórica).
 
    API (→ lo que devuelve; las acciones devuelven además { ok, estado })
    Fechas y formato
@@ -689,13 +700,18 @@ button,a,input,select,textarea,label,[data-accion]{touch-action:manipulation}
      fmtFecha(f) → "dd/mm/aaaa"   aCentavos(texto|número) → entero o NaN   fmtDinero(cent,moneda)
      fmtTasa(n)   leerTasa(texto,moneda) → número o NaN   normCedula(t)   normTexto(t)
    Estado y ajustes
-     nuevoEstado()   migrar(estado) → { ok, estado }
+     nuevoEstado(pais?)   migrar(estado) → { ok, estado }      pais: "VE" (por omisión) o "CO"
+     paisDe(estado) → "VE"|"CO"   monedaBase(estado) → "USD"|"COP"   fmtMonto(estado,cent,moneda?) → texto
+        (VE: igual que fmtDinero; CO: «$ 120.000»)   voc(estado,texto) → en CO, socio→afiliado, captura→pantallazo
+     cambiarPais(estado,"VE"|"CO") → { estado, revisarPlanes }  (rechazado si hay pagos o entradas)
+     pideReferencia(metodoId) → true si al cobrar se pide la referencia (Nequi, Pago Móvil…; no efectivo ni datáfono)
+     nombreMetodo(id,estado?) → nombre del método según el país
      cambiarAjustes(estado,{gimnasio,monedas:{Bs,COP},diasPronto,diasGracia,recargoBs,
                             mensajeWhatsApp,mensajePorVencer,prefijo})
      fijarTasa(estado,moneda,valor,hoy,{confirmada?}) → si cambia más del 50 %: { ok:false, confirmar:true }
      tasasPorPedir(estado,hoy) → [{moneda,ultima,fecha}]
-     monedasActivas(estado) → ["USD","Bs",...]   metodosDisponibles(estado)
-     equivalentes(estado,usdCent) → { USD, Bs?, COP? }  (Bs ya incluye el recargo)
+     monedasActivas(estado) → ["USD","Bs",...] (CO: ["COP"])   metodosDisponibles(estado) (los del país)
+     equivalentes(estado,usdCent) → { USD, Bs?, COP? }  (Bs ya incluye el recargo; CO: { COP })
      hayPin(estado)  pinCorrecto(estado,pin)  fijarPin(estado,pinNuevo,pinActual)
    Planes
      planesActivos(estado)  planDe(estado,id)
@@ -764,6 +780,9 @@ var Motor = (function () {
 
   var APP = "GimnasioAlDia";
   var ESQUEMA = 1; // versión del esquema de datos; súbela junto con una migración en migrar()
+  // Los datos de un gimnasio en modo Colombia se escriben con esquema 2: una versión vieja de la app (que solo
+  // conoce el 1) los rechaza con «versión más nueva» en vez de leer pesos como si fueran dólares.
+  var ESQUEMA_CO = 2;
   var SEG_DUPLICADO = 120; // una segunda consulta del mismo socio antes de 2 minutos no anota otra entrada
   var DIAS_RESPALDO = 7;
 
@@ -775,15 +794,25 @@ var Motor = (function () {
     { id: "transferencia_bs", nombre: "Transferencia Bs", monedas: ["Bs"], efectivo: false },
     { id: "zelle", nombre: "Zelle", monedas: ["USD"], efectivo: false },
     { id: "binance", nombre: "Binance/USDT", monedas: ["USD"], efectivo: false },
-    { id: "pesos_efectivo", nombre: "Pesos efectivo", monedas: ["COP"], efectivo: true },
-    { id: "nequi", nombre: "Nequi/Bancolombia", monedas: ["COP"], efectivo: false },
-    { id: "punto", nombre: "Punto de venta", monedas: ["Bs", "COP", "USD"], efectivo: false }
+    { id: "pesos_efectivo", nombre: "Pesos efectivo", nombreCO: "Efectivo", monedas: ["COP"], efectivo: true },
+    { id: "nequi", nombre: "Nequi/Bancolombia", nombreCO: "Nequi", monedas: ["COP"], efectivo: false },
+    { id: "punto", nombre: "Punto de venta", monedas: ["Bs", "COP", "USD"], efectivo: false, paises: ["VE"] },
+    // solo en modo Colombia (al final, para no mover el orden de los de Venezuela en la Caja)
+    { id: "bancolombia", nombre: "Bancolombia (transferencia)", monedas: ["COP"], efectivo: false, paises: ["CO"] },
+    { id: "daviplata", nombre: "Daviplata", monedas: ["COP"], efectivo: false, paises: ["CO"] },
+    // el datáfono no se comprueba en el banco ni lleva referencia: el voucher lo da la máquina
+    { id: "datafono", nombre: "Datáfono (tarjeta)", monedas: ["COP"], efectivo: false, verificar: false, paises: ["CO"] }
   ];
   var EFECTIVO = { USD: "efectivo_usd", Bs: "efectivo_bs", COP: "pesos_efectivo" };
 
   var MSJ_VENCIDO = "Hola {nombre}, te escribimos de {gimnasio}. Tu mensualidad venció hace {dias} días. Para ponerte al día son {monto}. ¡Te esperamos!";
   var MSJ_SIN_PAGO = "Hola {nombre}, te escribimos de {gimnasio}. Todavía no tenemos registrado tu pago. Para ponerte al día son {monto}. ¡Te esperamos!";
   var MSJ_POR_VENCER = "Hola {nombre}, te escribimos de {gimnasio}. Tu mensualidad vence en {dias} días ({fecha}). Son {monto}. ¡Te esperamos!";
+  // Modo Colombia: de usted. Conservan «venció hace {dias} días» y «vence en {dias} días», que rellenarPlantilla
+  // convierte en «venció ayer», «vence mañana», etc.
+  var MSJ_CO_VENCIDO = "Buenas, {nombre}. Le escribimos de {gimnasio}. Su mensualidad venció hace {dias} días; para ponerse al día son {monto}. Quedamos atentos.";
+  var MSJ_CO_SIN_PAGO = "Buenas, {nombre}. Le escribimos de {gimnasio}. Todavía no tenemos registrado su pago; para ponerse al día son {monto}. Quedamos atentos.";
+  var MSJ_CO_POR_VENCER = "Buenas, {nombre}. Le escribimos de {gimnasio}. Su mensualidad vence en {dias} días ({fecha}); son {monto}. Quedamos atentos.";
 
   // ------------------------------------------------------------------ utilidades
   function tiene(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -986,6 +1015,13 @@ var Motor = (function () {
     if (moneda === "COP") return "COP " + fmtNumero(cent, true);
     return (cent < 0 ? "-" : "") + "$" + fmtNumero(Math.abs(cent || 0), false);
   }
+  // Dinero según el país del gimnasio. En Venezuela es fmtDinero tal cual (byte a byte lo de siempre);
+  // en Colombia, los pesos van como «$ 120.000» (sin centavos) y «-$ 5.000».
+  function fmtMonto(estado, cent, moneda) {
+    var base = monedaBase(estado), m = moneda || base;
+    if (base === "COP" && m === "COP") return (cent < 0 ? "-" : "") + "$ " + fmtNumero(Math.abs(cent || 0), true);
+    return fmtDinero(cent, m);
+  }
   function fmtTasa(t) {
     var s = (+t || 0).toFixed(4).replace(/0{1,2}$/, "");
     var p = s.split(".");
@@ -1000,7 +1036,24 @@ var Motor = (function () {
   }
 
   // ------------------------------------------------------------------ estado inicial
-  function ajustesPorDefecto() {
+  function ajustesPorDefecto(pais) {
+    if (pais === "CO") {
+      return {
+        gimnasio: "Mi Gimnasio",
+        pais: "CO",
+        monedas: { Bs: false, COP: true },
+        tasas: { Bs: 0, COP: 0 },
+        tasaFecha: { Bs: "", COP: "" },
+        diasPronto: 3,
+        diasGracia: 5,
+        recargoBs: 0,
+        mensajeWhatsApp: MSJ_CO_VENCIDO,
+        mensajePorVencer: MSJ_CO_POR_VENCER,
+        prefijo: "+57",
+        pin: "",
+        ultimoRespaldo: ""
+      };
+    }
     return {
       gimnasio: "Mi Gimnasio",
       monedas: { Bs: true, COP: false },
@@ -1016,16 +1069,26 @@ var Motor = (function () {
       ultimoRespaldo: ""
     };
   }
-  function nuevoEstado() {
+  // Sin parámetro (o con "VE"): el gimnasio venezolano de siempre. Con "CO": en pesos colombianos.
+  function planesDeFabrica(pais) {
+    if (pais === "CO") return [
+      { id: "pl1", nombre: "Mensualidad", tipo: "meses", cantidad: 1, precioUsd: 7000000, activo: true },
+      { id: "pl2", nombre: "Quincena", tipo: "dias", cantidad: 15, precioUsd: 4000000, activo: true },
+      { id: "pl3", nombre: "Día", tipo: "dias", cantidad: 1, precioUsd: 1000000, activo: true }
+    ];
+    return [
+      { id: "pl1", nombre: "Mensual", tipo: "meses", cantidad: 1, precioUsd: 2500, activo: true },
+      { id: "pl2", nombre: "Quincenal", tipo: "dias", cantidad: 15, precioUsd: 1500, activo: true },
+      { id: "pl3", nombre: "Pase diario", tipo: "dias", cantidad: 1, precioUsd: 300, activo: true }
+    ];
+  }
+  function nuevoEstado(pais) {
+    var co = pais === "CO";
     return {
       app: APP,
-      esquema: ESQUEMA,
-      ajustes: ajustesPorDefecto(),
-      planes: [
-        { id: "pl1", nombre: "Mensual", tipo: "meses", cantidad: 1, precioUsd: 2500, activo: true },
-        { id: "pl2", nombre: "Quincenal", tipo: "dias", cantidad: 15, precioUsd: 1500, activo: true },
-        { id: "pl3", nombre: "Pase diario", tipo: "dias", cantidad: 1, precioUsd: 300, activo: true }
-      ],
+      esquema: co ? ESQUEMA_CO : ESQUEMA,
+      ajustes: ajustesPorDefecto(co ? "CO" : "VE"),
+      planes: planesDeFabrica(co ? "CO" : "VE"),
       socios: [],
       pagos: [],
       entradas: [],
@@ -1037,7 +1100,8 @@ var Motor = (function () {
     if (!estado || typeof estado !== "object" || Array.isArray(estado)) return err("Los datos no tienen el formato esperado.");
     var v = estado.esquema === undefined ? 1 : estado.esquema;
     if (typeof v !== "number" || v < 1) return err("Los datos no tienen un número de versión válido.");
-    if (v > ESQUEMA) return err("Estos datos son de una versión más nueva de la aplicación. Actualiza la aplicación antes de abrirlos.");
+    var esCO = esObjeto(estado.ajustes) && estado.ajustes.pais === "CO";
+    if (v > (esCO ? ESQUEMA_CO : ESQUEMA)) return err("Estos datos son de una versión más nueva de la aplicación. Actualiza la aplicación antes de abrirlos.");
     var listas = ["planes", "socios", "pagos", "entradas"], i;
     for (i = 0; i < listas.length; i++) {
       if (estado[listas[i]] !== undefined && !Array.isArray(estado[listas[i]])) return err("Los datos están dañados (" + listas[i] + ").");
@@ -1045,7 +1109,7 @@ var Motor = (function () {
       for (var j = 0; j < lista.length; j++) if (!lista[j] || typeof lista[j] !== "object" || typeof lista[j].id !== "string") return err("Los datos están dañados (" + listas[i] + ", elemento " + (j + 1) + ").");
     }
     if (estado.ajustes !== undefined && (!estado.ajustes || typeof estado.ajustes !== "object" || Array.isArray(estado.ajustes))) return err("Los datos están dañados (ajustes).");
-    var base = nuevoEstado();
+    var base = nuevoEstado(esCO ? "CO" : "VE");
     var aj = estado.ajustes && typeof estado.ajustes === "object" ? estado.ajustes : {};
     var ajBase = base.ajustes;
     var ajustes = mezclar(ajBase, aj);
@@ -1054,7 +1118,7 @@ var Motor = (function () {
     ajustes.tasaFecha = mezclar(ajBase.tasaFecha, aj.tasaFecha || {});
     var nuevo = mezclar(estado, {
       app: APP,
-      esquema: ESQUEMA,
+      esquema: esCO ? ESQUEMA_CO : ESQUEMA,
       ajustes: ajustes,
       planes: estado.planes || base.planes,
       socios: estado.socios || [],
@@ -1066,28 +1130,75 @@ var Motor = (function () {
   }
 
   // ------------------------------------------------------------------ ajustes, tasas, PIN
-  function monedaActiva(estado, moneda) { return moneda === "USD" || !!(estado.ajustes.monedas && estado.ajustes.monedas[moneda]); }
+  // ------------------------------------------------------------------ país (modo Colombia)
+  function paisDe(estado) { return estado && estado.ajustes && estado.ajustes.pais === "CO" ? "CO" : "VE"; }
+  function monedaBase(estado) { return paisDe(estado) === "CO" ? "COP" : "USD"; }
+  // Vocabulario de Colombia en un texto ya armado (no en HTML: ver la interfaz). En Venezuela, el texto tal cual.
+  // Sin lookbehind (los Safari anteriores a 16.4 no lo entienden y la app no arrancaría).
+  var LETRA = "A-Za-z0-9_\\-\u00C0-\u00FF";
+  var RE_SOCIO = new RegExp("(^|[^" + LETRA + "])([Ss])(OCIO|ocio)(S|s)?(?![" + LETRA + "])", "g");
+  var RE_CAPTURA = new RegExp("(^|[^" + LETRA + "])([Cc])(APTUR[AE]|aptur[ae])(S|s)?(?![" + LETRA + "])", "g");
+  // «vuelto» es de Venezuela; en Cúcuta se dice «el cambio» (revisión del 29/11). Los dos son masculinos.
+  var RE_VUELTO = new RegExp("(^|[^" + LETRA + "])([Vv])(UELTO|uelto)(S|s)?(?![" + LETRA + "])", "g");
+  // «la captura» → «el pantallazo», «unas capturas» → «unos pantallazos», «esa captura» → «ese pantallazo»
+  var RE_ART_CAPTURA = new RegExp("(^|[^" + LETRA + "])([Ll]a|[Uu]na|[Ee]sta|[Ee]sa)(s?)(\\s+)(?=[Cc]aptur[ae])", "g");
+  var ART_MASC = { la: ["el", "los"], una: ["un", "unos"], esta: ["este", "estos"], esa: ["ese", "esos"] };
+  function voc(estado, texto) {
+    if (paisDe(estado) !== "CO") return texto;
+    return String(texto === null || texto === undefined ? "" : texto)
+      .replace(RE_ART_CAPTURA, function (t, antes, art, pl, esp) {
+        var m = ART_MASC[art.toLowerCase()][pl ? 1 : 0];
+        return antes + (art.charAt(0) === art.charAt(0).toUpperCase() ? m.charAt(0).toUpperCase() + m.slice(1) : m) + esp;
+      })
+      .replace(RE_SOCIO, function (t, antes, s, ocio, pl) {
+        return antes + (ocio === "OCIO" ? "AFILIADO" + (pl ? "S" : "") : (s === "S" ? "Afiliado" : "afiliado") + (pl ? "s" : ""));
+      })
+      .replace(RE_CAPTURA, function (t, antes, c, resto, pl) {
+        return antes + (resto === resto.toUpperCase() ? "PANTALLAZO" + (pl ? "S" : "") : (c === "C" ? "Pantallazo" : "pantallazo") + (pl ? "s" : ""));
+      })
+      .replace(RE_VUELTO, function (t, antes, v, resto, pl) {
+        return antes + (resto === "UELTO" ? "CAMBIO" + (pl ? "S" : "") : (v === "V" ? "Cambio" : "cambio") + (pl ? "s" : ""));
+      });
+  }
+  function enPais(m, pais) { return !m.paises || m.paises.indexOf(pais) >= 0; }
+  function metodoDelPais(estado, id) { var m = metodoPorId(id); return m && enPais(m, paisDe(estado)) ? m : null; }
+  function nombreMetodo(id, estado) {
+    var m = metodoPorId(id);
+    if (!m) return id;
+    return paisDe(estado) === "CO" && m.nombreCO ? m.nombreCO : m.nombre;
+  }
+  function pideReferencia(id) { var m = metodoPorId(id); return !!m && !m.efectivo && m.verificar !== false; }
+
+  function monedaActiva(estado, moneda) {
+    if (paisDe(estado) === "CO") return moneda === "COP";
+    return moneda === "USD" || !!(estado.ajustes.monedas && estado.ajustes.monedas[moneda]);
+  }
   function monedasActivas(estado) { return MONEDAS.filter(function (m) { return monedaActiva(estado, m); }); }
-  function tasaDe(estado, moneda) { return moneda === "USD" ? 1 : +(estado.ajustes.tasas && estado.ajustes.tasas[moneda]) || 0; }
+  function tasaDe(estado, moneda) { return moneda === monedaBase(estado) ? 1 : +(estado.ajustes.tasas && estado.ajustes.tasas[moneda]) || 0; }
   function factorRecargo(estado, moneda) { return moneda === "Bs" ? 1 + (+estado.ajustes.recargoBs || 0) / 100 : 1; }
   function metodoPorId(id) { var i = indicePorId(METODOS, id); return i < 0 ? null : METODOS[i]; }
   function metodosDisponibles(estado) {
     var r = [];
+    var pais = paisDe(estado);
     METODOS.forEach(function (m) {
+      if (!enPais(m, pais)) return;
       var mon = m.monedas.filter(function (x) { return monedaActiva(estado, x); });
-      if (mon.length) r.push({ id: m.id, nombre: m.nombre, monedas: mon, efectivo: m.efectivo });
+      if (mon.length) r.push({ id: m.id, nombre: nombreMetodo(m.id, estado), monedas: mon, efectivo: m.efectivo });
     });
     return r;
   }
   function equivalentes(estado, usd) {
-    var r = { USD: usd };
+    var base = monedaBase(estado), r = {};
+    r[base] = usd;
     ["Bs", "COP"].forEach(function (m) {
+      if (m === base) return;
       var t = tasaDe(estado, m);
       if (monedaActiva(estado, m) && t > 0) r[m] = desdeUsd(usd, m, t * factorRecargo(estado, m), true);
     });
     return r;
   }
   function textoMonto(estado, usd) {
+    if (paisDe(estado) === "CO") return fmtMonto(estado, usd);
     var e = equivalentes(estado, usd), t = fmtDinero(usd, "USD"), extra = [];
     if (e.Bs !== undefined) extra.push(fmtDinero(e.Bs, "Bs"));
     if (e.COP !== undefined) extra.push(fmtDinero(e.COP, "COP"));
@@ -1096,7 +1207,7 @@ var Motor = (function () {
   function esEntero(n, min, max) { return typeof n === "number" && isFinite(n) && Math.round(n) === n && n >= min && n <= max; }
 
   function cambiarAjustes(estado, cambios) {
-    var aj = mezclar(estado.ajustes, {}), k;
+    var aj = mezclar(estado.ajustes, {}), k, co = paisDe(estado) === "CO";
     cambios = cambios || {};
     for (k in cambios) {
       if (!tiene(cambios, k)) continue;
@@ -1107,6 +1218,10 @@ var Motor = (function () {
         aj.gimnasio = v;
       } else if (k === "monedas") {
         if (!v || typeof v !== "object") return err("Las monedas no son válidas.");
+        if (co) {
+          if (v.Bs || (tiene(v, "COP") && !v.COP)) return err("En modo Colombia solo hay pesos.");
+          continue;
+        }
         aj.monedas = { Bs: tiene(v, "Bs") ? !!v.Bs : !!aj.monedas.Bs, COP: tiene(v, "COP") ? !!v.COP : !!aj.monedas.COP };
       } else if (k === "diasPronto") {
         if (!esEntero(v, 0, 60)) return err("Los días de «vence pronto» deben ser un número entre 0 y 60.");
@@ -1116,24 +1231,58 @@ var Motor = (function () {
         aj.diasGracia = v;
       } else if (k === "recargoBs") {
         var r = leerDecimal(v, 2, false);
+        if (co) { if (r === 0) continue; return err("En modo Colombia solo hay pesos."); }
         if (isNaN(r) || r > 10000) return err("El recargo en bolívares debe ser un porcentaje entre 0 y 100.");
         aj.recargoBs = r / 100;
       } else if (k === "mensajeWhatsApp" || k === "mensajePorVencer") {
         aj[k] = String(v === null || v === undefined ? "" : v);
       } else if (k === "prefijo") {
         var p = soloDigitos(v);
-        if (p.length < 1 || p.length > 4) return err("El prefijo telefónico no es válido (por ejemplo +58 o +57).");
+        if (p.length < 1 || p.length > 4) return err(co ? "El prefijo telefónico no es válido (por ejemplo +57)." : "El prefijo telefónico no es válido (por ejemplo +58 o +57).");
         aj.prefijo = "+" + p;
+      } else if (k === "pais") {
+        return err("El país del gimnasio se cambia con cambiarPais.");
       } else {
         return err("Ajuste desconocido: " + k + ".");
       }
     }
     return { ok: true, estado: mezclar(estado, { ajustes: aj }) };
   }
+  // Cambia el gimnasio de país. Solo antes del primer cobro o entrada: los montos guardados (netoUsd, debiaUsd…)
+  // quedarían con el número viejo y la moneda nueva, y no hay una tasa histórica para convertirlos.
+  // Los socios se conservan (no guardan montos). Los mensajes y los planes se cambian por los del país nuevo
+  // solo si siguen siendo los de fábrica del país anterior; si no, se conservan y avisa con revisarPlanes.
+  function mismosPlanes(a, b) {
+    var f = function (l) { return JSON.stringify(l.map(function (p) { return [p.id, p.nombre, p.tipo, p.cantidad, p.precioUsd, p.activo !== false]; })); };
+    return f(a) === f(b);
+  }
+  function cambiarPais(estado, pais) {
+    if (pais !== "VE" && pais !== "CO") return err("El país tiene que ser Venezuela o Colombia.");
+    var antes = paisDe(estado);
+    if (pais === antes) return { ok: true, estado: estado, cambio: false, revisarPlanes: false };
+    if (estado.pagos.length || estado.entradas.length) {
+      return err("Ya hay cobros o entradas registrados: el país no se puede cambiar. Para empezar en el otro país, guarda un respaldo y usa «Borrar todos los datos».");
+    }
+    var de = ajustesPorDefecto(antes), a = ajustesPorDefecto(pais), viejo = estado.ajustes, aj = {}, k;
+    for (k in viejo) if (tiene(viejo, k) && k !== "pais") aj[k] = viejo[k];
+    if (pais === "CO") aj.pais = "CO";
+    aj.prefijo = a.prefijo;
+    aj.monedas = mezclar(a.monedas, {});
+    aj.recargoBs = 0;
+    aj.tasas = mezclar(a.tasas, {});
+    aj.tasaFecha = mezclar(a.tasaFecha, {});
+    if (viejo.mensajeWhatsApp === de.mensajeWhatsApp) aj.mensajeWhatsApp = a.mensajeWhatsApp;
+    if (viejo.mensajePorVencer === de.mensajePorVencer) aj.mensajePorVencer = a.mensajePorVencer;
+    var deFabrica = mismosPlanes(estado.planes, planesDeFabrica(antes));
+    var cambios = { esquema: pais === "CO" ? ESQUEMA_CO : ESQUEMA, ajustes: aj };
+    if (deFabrica) cambios.planes = planesDeFabrica(pais);
+    return { ok: true, estado: mezclar(estado, cambios), cambio: true, revisarPlanes: !deFabrica };
+  }
   // opciones.confirmada: la interfaz ya preguntó si una tasa muy distinta de la anterior es correcta.
   function fijarTasa(estado, moneda, valor, hoy, opciones) {
     var f = fechaDe(hoy);
     if (!f) return err("La fecha de hoy no es válida.");
+    if (paisDe(estado) === "CO") return err("En modo Colombia todo se cobra en pesos: no hay nada que convertir.");
     if (moneda !== "Bs" && moneda !== "COP") return err("Solo se fija la tasa de Bs y de COP.");
     var anterior = tasaDe(estado, moneda);
     var t = typeof valor === "number" ? leerDecimal(valor, 4, false) / 10000 : leerTasa(valor, moneda);
@@ -1150,9 +1299,9 @@ var Motor = (function () {
     return { ok: true, estado: mezclar(estado, { ajustes: mezclar(estado.ajustes, { tasas: tasas, tasaFecha: fechas }) }), tasa: t };
   }
   function tasasPorPedir(estado, hoy) {
-    var f = fechaDe(hoy), r = [];
+    var f = fechaDe(hoy), r = [], base = monedaBase(estado);
     ["Bs", "COP"].forEach(function (m) {
-      if (!monedaActiva(estado, m)) return;
+      if (m === base || !monedaActiva(estado, m)) return;
       var t = tasaDe(estado, m), tf = estado.ajustes.tasaFecha[m] || "";
       if (!(t > 0) || tf !== f) r.push({ moneda: m, ultima: t, fecha: tf });
     });
@@ -1202,7 +1351,10 @@ var Motor = (function () {
     }
     if (d.tipo !== "meses" && d.tipo !== "dias") return "Elige si el plan dura días o meses.";
     if (!esEntero(d.cantidad, 1, d.tipo === "meses" ? 60 : 3650)) return "La duración del plan no es válida.";
-    if (!esEntero(d.precioUsd, 0, 100000000)) return "El precio del plan no es válido.";
+    if (paisDe(estado) === "CO") { // pesos: el tope de 1.000.000.000 de pesos; sin centavos
+      if (!esEntero(d.precioUsd, 0, 1e11)) return "El precio del plan no es válido.";
+      if (d.precioUsd % 100 !== 0) return "En pesos el precio va sin centavos.";
+    } else if (!esEntero(d.precioUsd, 0, 100000000)) return "El precio del plan no es válido.";
     return "";
   }
   function agregarPlan(estado, datos) {
@@ -1284,6 +1436,9 @@ var Motor = (function () {
     return s.estado === "baja" ? "Esa cédula es de " + s.nombre + ", que está dado de baja. Reingrésalo desde su ficha."
       : "Ya hay un socio con esa cédula: " + s.nombre + ".";
   }
+  // En Colombia la cédula tiene como máximo 10 números (en Venezuela no hay tope, como siempre).
+  function cedulaLarga(estado, ced) { return paisDe(estado) === "CO" && /^\d{11,}$/.test(ced); }
+  var MSJ_CEDULA_LARGA = "La cédula tiene como máximo 10 números.";
   function leerFechaCampo(v) { var s = String(v === null || v === undefined ? "" : v).trim(); return fechaValida(s) ? s : leerFecha(s); }
 
   function agregarSocio(estado, datos, hoy) {
@@ -1294,6 +1449,7 @@ var Motor = (function () {
     if (!nombre) return err("Falta el nombre.");
     var ced = normCedula(datos.cedula);
     if (!ced) return err("Falta la cédula.");
+    if (cedulaLarga(estado, ced)) return err(MSJ_CEDULA_LARGA);
     var ya = socioPorCedula(estado, ced);
     if (ya) return err(mensajeCedulaRepetida(ya));
     var plan = datos.planId ? planDe(estado, datos.planId) : planesActivos(estado)[0];
@@ -1320,6 +1476,7 @@ var Motor = (function () {
       else if (k === "cedula") {
         s.cedula = normCedula(c.cedula);
         if (!s.cedula) return err("Falta la cédula.");
+        if (cedulaLarga(estado, s.cedula)) return err(MSJ_CEDULA_LARGA);
         var ya = socioPorCedula(estado, s.cedula);
         if (ya && ya.id !== id) return err(mensajeCedulaRepetida(ya));
       }
@@ -1534,15 +1691,17 @@ var Motor = (function () {
     var plan = planDe(estado, datos.planId);
     if (!plan) return err("Elige un plan.");
     var precio = plan.precioUsd, lineas = [], grupos = {}, orden = [], i, g, m;
+    var base = monedaBase(estado), co = base === "COP"; // la moneda base vale 1 (USD en Venezuela, COP en Colombia)
     var entrada = datos.lineas || [];
     for (i = 0; i < entrada.length; i++) {
       var l = entrada[i] || {}, monto = l.monto;
       if (monto === "" || monto === null || monto === undefined || monto === 0) continue;
       if (typeof monto !== "number" || !isFinite(monto) || monto < 0 || Math.round(monto) !== monto) return err("El monto de la línea " + (i + 1) + " no es válido.");
-      var met = metodoPorId(l.metodo);
+      var met = metodoDelPais(estado, l.metodo);
       if (!met) return err("Elige el método de pago de la línea " + (i + 1) + ".");
+      if (co && monto % 100 !== 0) return err("En pesos el monto va sin centavos (línea " + (i + 1) + ").");
       m = l.moneda || met.monedas[0];
-      if (met.monedas.indexOf(m) < 0) return err(met.nombre + " no se cobra en " + m + ".");
+      if (met.monedas.indexOf(m) < 0) return err(nombreMetodo(met.id, estado) + " no se cobra en " + m + ".");
       if (!monedaActiva(estado, m)) return err("La moneda " + m + " no está activa en Ajustes.");
       var tasa = tasaDe(estado, m);
       if (!(tasa > 0)) return err("Falta la tasa de hoy para " + m + ".");
@@ -1556,24 +1715,24 @@ var Motor = (function () {
     // Se convierte el total de cada moneda una sola vez; el redondeo sobrante va a la línea mayor.
     var recibido = 0, abonado = 0, abonadoExacto = 0, abonadoConRecargo = 0;
     orden.forEach(function (mon) {
-      var ex = mon === "USD" ? grupos[mon].monto : grupos[mon].monto / (tasaDe(estado, mon) * factorRecargo(estado, mon));
+      var ex = mon === base ? grupos[mon].monto : grupos[mon].monto / (tasaDe(estado, mon) * factorRecargo(estado, mon));
       abonadoExacto += ex;
       if (factorRecargo(estado, mon) !== 1) abonadoConRecargo += ex;
       var gr = grupos[mon], t = tasaDe(estado, mon), te = t * factorRecargo(estado, mon);
-      var usdG = mon === "USD" ? gr.monto : usdDesde(gr.monto, t);
-      var abonaG = mon === "USD" ? gr.monto : usdDesde(gr.monto, te);
+      var usdG = mon === base ? gr.monto : usdDesde(gr.monto, t);
+      var abonaG = mon === base ? gr.monto : usdDesde(gr.monto, te);
       var su = 0, sa = 0;
       gr.idx.forEach(function (ix) {
         var ln = lineas[ix];
-        ln.usd = mon === "USD" ? ln.monto : usdDesde(ln.monto, t);
-        ln.abona = mon === "USD" ? ln.monto : usdDesde(ln.monto, te);
+        ln.usd = mon === base ? ln.monto : usdDesde(ln.monto, t);
+        ln.abona = mon === base ? ln.monto : usdDesde(ln.monto, te);
         su += ln.usd; sa += ln.abona;
       });
       lineas[gr.mayor].usd += usdG - su;
       lineas[gr.mayor].abona += abonaG - sa;
       recibido += usdG; abonado += abonaG;
     });
-    var ultima = lineas.length ? lineas[lineas.length - 1].moneda : "USD";
+    var ultima = lineas.length ? lineas[lineas.length - 1].moneda : base;
     var falta = Math.max(0, precio - abonado), sobra = Math.max(0, abonado - precio);
     var teUlt = tasaDe(estado, ultima) * factorRecargo(estado, ultima);
     var vuelto = null;
@@ -1581,7 +1740,7 @@ var Motor = (function () {
       var vm = (datos.vuelto && datos.vuelto.moneda) || ultima;
       if (!monedaActiva(estado, vm) || !(tasaDe(estado, vm) > 0)) return err("No se puede dar el vuelto en " + vm + ".");
       var vmet = (datos.vuelto && datos.vuelto.metodo) || EFECTIVO[vm];
-      if (!metodoPorId(vmet)) return err("El método del vuelto no es válido.");
+      if (!metodoDelPais(estado, vmet)) return err("El método del vuelto no es válido.");
       // El vuelto en otra moneda sale de la cuenta sin redondeos intermedios y se redondea una vez, hacia abajo
       // (así «pagó 1.000,00 de un precio de 958,13» da 41,87 exactos).
       // El recargo solo vale para lo que se pagó en bolívares: lo que sobra se toma primero de esa parte
@@ -1590,14 +1749,14 @@ var Motor = (function () {
       var exceso = abonadoExacto - precio, deBs = Math.min(exceso, abonadoConRecargo);
       var sobraReal = deBs * factorRecargo(estado, "Bs") + (exceso - deBs); // en USD reales (centavos, sin redondear)
       var tv = tasaDe(estado, vm), pasoV = vm === "COP" ? 100 : 1;
-      var mv = vm === "USD" ? (abonadoConRecargo > 0 ? Math.max(0, Math.floor(sobraReal + 1e-7)) : sobra)
+      var mv = vm === base ? (abonadoConRecargo > 0 ? Math.max(0, Math.floor(sobraReal + 1e-7)) : sobra)
         : Math.max(0, Math.floor((sobraReal * tv) / pasoV + 1e-7)) * pasoV;
-      if (mv > 0) vuelto = { moneda: vm, metodo: vmet, monto: mv, tasa: tv, usd: vm === "USD" ? mv : usdDesde(mv, tv) };
+      if (mv > 0) vuelto = { moneda: vm, metodo: vmet, monto: mv, tasa: tv, usd: vm === base ? mv : usdDesde(mv, tv) };
     }
     return {
       ok: true, planId: plan.id, planNombre: plan.nombre, precioUsd: precio, equivalentes: equivalentes(estado, precio),
       lineas: lineas, recibidoUsd: recibido, abonadoUsd: abonado,
-      faltaUsd: falta, faltaEn: { moneda: ultima, monto: ultima === "USD" ? falta : desdeUsd(falta, ultima, teUlt, true) },
+      faltaUsd: falta, faltaEn: { moneda: ultima, monto: ultima === base ? falta : desdeUsd(falta, ultima, teUlt, true) },
       sobraUsd: sobra, vuelto: vuelto, netoUsd: recibido - (vuelto ? vuelto.usd : 0), cubre: falta === 0
     };
   }
@@ -1622,7 +1781,7 @@ var Motor = (function () {
     if (!plan) return err("Elige un plan.");
     var c = calcularCobro(estado, datos);
     if (!c.ok) return c;
-    if (!c.cubre) return err("Falta " + fmtDinero(c.faltaUsd, "USD") + " para cubrir el plan. No se aceptan abonos.");
+    if (!c.cubre) return err("Falta " + fmtMonto(estado, c.faltaUsd) + " para cubrir el plan. No se aceptan abonos.");
     var s = estado.socios[i], reactivado = s.estado !== "activo";
     // Si el pago reactiva a un congelado se guarda desde cuándo estaba congelado, para poder rehacer la
     // reactivación si después se anula un pago anterior.
@@ -1704,24 +1863,24 @@ var Motor = (function () {
     }
     return { ok: true, estado: mezclar(estado, { pagos: pagos, socios: socios }), pago: pagos[ip], socio: socio };
   }
-  function nombreMetodo(id) { var m = metodoPorId(id); return m ? m.nombre : id; }
   function comprobante(estado, pagoId) {
     var i = indicePorId(estado.pagos, pagoId);
     if (i < 0) return "";
-    var p = estado.pagos[i], t = [];
+    var p = estado.pagos[i], t = [], base = monedaBase(estado), co = base === "COP";
     t.push("*" + estado.ajustes.gimnasio + "* — Comprobante de pago");
     if (p.anulado) t.push("PAGO ANULADO: " + p.anuladoMotivo);
-    t.push("Socio: " + p.socioNombre + " (cédula " + p.socioCedula + ")");
-    t.push("Plan: " + p.planNombre + " — " + fmtDinero(p.precioUsd, "USD"));
+    // «Socio:» es una etiqueta fija: voc() la vuelve «Afiliado:» en Colombia (el nombre no pasa por voc).
+    t.push(voc(estado, "Socio: ") + p.socioNombre + " (cédula " + p.socioCedula + ")");
+    t.push("Plan: " + p.planNombre + " — " + fmtMonto(estado, p.precioUsd));
     t.push("Fecha: " + fmtFecha(p.fecha) + " " + p.hora);
     t.push("Pagó:");
     p.lineas.forEach(function (l) {
-      t.push("• " + nombreMetodo(l.metodo) + ": " + fmtDinero(l.monto, l.moneda) +
-        (l.moneda !== "USD" ? " (tasa " + fmtTasa(l.tasa) + ")" : "") + (l.referencia ? " ref. " + l.referencia : ""));
+      t.push("• " + nombreMetodo(l.metodo, estado) + ": " + fmtMonto(estado, l.monto, l.moneda) +
+        (l.moneda !== base ? " (tasa " + fmtTasa(l.tasa) + ")" : "") + (l.referencia ? " ref. " + l.referencia : ""));
     });
-    if (p.vuelto) t.push("Vuelto: " + fmtDinero(p.vuelto.monto, p.vuelto.moneda));
+    if (p.vuelto) t.push(voc(estado, "Vuelto: ") + fmtMonto(estado, p.vuelto.monto, p.vuelto.moneda));
     t.push("Al día hasta: " + fmtFecha(p.venceDespues));
-    t.push("¡Gracias!");
+    t.push(co ? "¡Gracias por su pago!" : "¡Gracias!");
     return t.join("\n");
   }
 
@@ -1758,17 +1917,18 @@ var Motor = (function () {
   function mensajeWhatsApp(estado, socioId, hoy, plantilla) {
     var s = socioPorId(estado, socioId), info = s ? estadoSocio(estado, s, hoy) : null;
     if (!info) return "";
-    var eq = equivalentes(estado, info.precioUsd);
+    var eq = equivalentes(estado, info.precioUsd), co = paisDe(estado) === "CO";
     var vars = {
       nombre: primerNombre(s.nombre), nombre_completo: s.nombre, gimnasio: estado.ajustes.gimnasio,
       dias: info.dias === null ? 0 : Math.abs(info.dias),
-      monto: textoMonto(estado, info.precioUsd), monto_usd: fmtDinero(info.precioUsd, "USD"),
-      monto_bs: eq.Bs !== undefined ? fmtDinero(eq.Bs, "Bs") : "", monto_cop: eq.COP !== undefined ? fmtDinero(eq.COP, "COP") : "",
+      monto: textoMonto(estado, info.precioUsd), monto_usd: co ? "" : fmtDinero(info.precioUsd, "USD"),
+      monto_bs: !co && eq.Bs !== undefined ? fmtDinero(eq.Bs, "Bs") : "",
+      monto_cop: co ? fmtMonto(estado, info.precioUsd) : eq.COP !== undefined ? fmtDinero(eq.COP, "COP") : "",
       fecha: fmtFecha(s.vence), plan: info.planNombre, cuando: cuandoTexto(info.dias)
     };
     var pl = plantilla || (esDeuda(info.codigo) ? estado.ajustes.mensajeWhatsApp : estado.ajustes.mensajePorVencer);
     // Quien nunca pagó no tiene días de atraso: si la plantilla habla de días, se usa el texto de «sin pago».
-    if (!plantilla && info.codigo === "sinpago" && /\{(dias|fecha|cuando)\}/.test(pl)) pl = MSJ_SIN_PAGO;
+    if (!plantilla && info.codigo === "sinpago" && /\{(dias|fecha|cuando)\}/.test(pl)) pl = co ? MSJ_CO_SIN_PAGO : MSJ_SIN_PAGO;
     return rellenarPlantilla(pl, vars);
   }
   function telefonoWa(estado, telefono) {
@@ -1781,6 +1941,8 @@ var Motor = (function () {
     else if (d.length <= 10) d = pre + d;
     // «+58 0414…»: el 0 de la operadora no va después del código del país.
     if (/^(58|57)0/.test(d)) d = d.slice(0, 2) + d.slice(3);
+    // En modo Colombia, un número colombiano tiene que ser un celular (3xx): un fijo (601…) no tiene WhatsApp.
+    if (paisDe(estado) === "CO" && /^57/.test(d)) return /^573\d{9}$/.test(d) ? d : "";
     if (/^(58|57)/.test(d)) return d.length === 12 ? d : ""; // Venezuela y Colombia: país + 10 cifras
     return d.length >= 10 && d.length <= 15 ? d : "";
   }
@@ -1807,13 +1969,13 @@ var Motor = (function () {
       r.vendidoUsd += p.precioUsd;
       pagoDia[p.fecha + "|" + p.socioId] = true;
       p.lineas.forEach(function (l) {
-        var a = km[l.metodo + "|" + l.moneda] || (km[l.metodo + "|" + l.moneda] = { metodo: l.metodo, nombre: nombreMetodo(l.metodo), moneda: l.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
+        var a = km[l.metodo + "|" + l.moneda] || (km[l.metodo + "|" + l.moneda] = { metodo: l.metodo, nombre: nombreMetodo(l.metodo, estado), moneda: l.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
         var b = kc[l.moneda] || (kc[l.moneda] = { moneda: l.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
         a.recibido += l.monto; a.usd += l.usd; b.recibido += l.monto; b.usd += l.usd;
       });
       if (p.vuelto) {
         var v = p.vuelto;
-        var a2 = km[v.metodo + "|" + v.moneda] || (km[v.metodo + "|" + v.moneda] = { metodo: v.metodo, nombre: nombreMetodo(v.metodo), moneda: v.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
+        var a2 = km[v.metodo + "|" + v.moneda] || (km[v.metodo + "|" + v.moneda] = { metodo: v.metodo, nombre: nombreMetodo(v.metodo, estado), moneda: v.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
         var b2 = kc[v.moneda] || (kc[v.moneda] = { moneda: v.moneda, recibido: 0, vuelto: 0, neto: 0, usd: 0 });
         a2.vuelto += v.monto; a2.usd -= v.usd; b2.vuelto += v.monto; b2.usd -= v.usd;
       }
@@ -1849,7 +2011,7 @@ var Motor = (function () {
     return r;
   }
   function resumenDueno(estado, fecha) {
-    var c = cajaDia(estado, fecha), t = [];
+    var c = cajaDia(estado, fecha), t = [], base = monedaBase(estado), co = base === "COP";
     t.push("*" + estado.ajustes.gimnasio + "* — resumen del " + fmtFecha(c.fecha));
     t.push("Entradas: " + c.entradas);
     t.push("Vencidos detectados en la puerta: " + c.vencidosDetectados);
@@ -1859,18 +2021,18 @@ var Motor = (function () {
     if (c.porMetodo.length) {
       t.push("Cobrado:");
       c.porMetodo.forEach(function (x) {
-        t.push("• " + x.nombre + (x.metodo === "punto" ? " (" + x.moneda + ")" : "") + (x.neto < 0 ? " (vuelto que se dio)" : "") + ": " + fmtDinero(x.neto, x.moneda) + (x.moneda !== "USD" ? " = " + fmtDinero(x.usd, "USD") : ""));
+        t.push("• " + x.nombre + (x.metodo === "punto" ? " (" + x.moneda + ")" : "") + (x.neto < 0 ? voc(estado, " (vuelto que se dio)") : "") + ": " + fmtMonto(estado, x.neto, x.moneda) + (x.moneda !== base ? " = " + fmtMonto(estado, x.usd) : ""));
       });
     } else t.push("Hoy no se registraron cobros.");
-    t.push("*Total del día: " + fmtDinero(c.totalUsd, "USD") + "*");
+    t.push("*Total del día: " + fmtMonto(estado, c.totalUsd) + "*");
     if (c.anulados) t.push("Pagos anulados: " + c.anulados);
     var porVer = pagosPorVerificar(estado, { desde: c.fecha, hasta: c.fecha });
     if (porVer.length) {
       t.push("");
-      t.push("Para comprobar en tu banco:");
+      t.push(co ? "Para comprobar en Nequi o en el banco:" : "Para comprobar en tu banco:");
       porVer.forEach(function (x) {
         t.push(x.nombreMetodo + (x.metodo === "punto" ? " (" + x.moneda + ")" : "") + " · " + (x.referencia ? "ref. " + x.referencia : "SIN REFERENCIA") + " · " +
-          fmtDinero(x.monto, x.moneda) + " · " + x.socioNombre + " · " + x.hora + (x.verificado ? " · ya verificado" : ""));
+          fmtMonto(estado, x.monto, x.moneda) + " · " + x.socioNombre + " · " + x.hora + (x.verificado ? " · ya verificado" : ""));
       });
     }
     return t.join("\n");
@@ -1886,7 +2048,8 @@ var Motor = (function () {
   function limpiarReferencia(v) {
     return String(v === null || v === undefined ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 30).trim();
   }
-  function esVerificable(metodo) { var m = metodoPorId(metodo); return !!m && !m.efectivo; }
+  // Lo que no es efectivo se comprueba en el banco, salvo el datáfono (modo Colombia): ese lo respalda el voucher.
+  function esVerificable(metodo) { var m = metodoPorId(metodo); return !!m && !m.efectivo && m.verificar !== false; }
   function pagosPorVerificar(estado, rango) {
     rango = rango || {};
     var d = fechaDe(rango.desde), h = fechaDe(rango.hasta), out = [];
@@ -1896,7 +2059,7 @@ var Motor = (function () {
         if (!esVerificable(l.metodo)) return;
         out.push({
           pagoId: p.id, indiceLinea: i, fecha: p.fecha, hora: p.hora, socioId: p.socioId, socioNombre: p.socioNombre,
-          metodo: l.metodo, nombreMetodo: nombreMetodo(l.metodo), moneda: l.moneda, monto: l.monto, referencia: l.referencia || "", usd: l.usd,
+          metodo: l.metodo, nombreMetodo: nombreMetodo(l.metodo, estado), moneda: l.moneda, monto: l.monto, referencia: l.referencia || "", usd: l.usd,
           verificado: l.verificado === true, verificadoTs: l.verificadoTs || ""
         });
       });
@@ -1917,7 +2080,10 @@ var Motor = (function () {
     var p = estado.pagos[ip], l = p.lineas[indiceLinea];
     if (p.anulado) return err("Ese pago está anulado.");
     if (!l || typeof indiceLinea !== "number") return err("Esa forma de pago no existe.");
-    if (!esVerificable(l.metodo)) return err("Esa parte se pagó en efectivo: no hay nada que comprobar en el banco.");
+    if (!esVerificable(l.metodo)) {
+      var ml = metodoPorId(l.metodo);
+      return err(ml && !ml.efectivo ? "Esa parte no se comprueba en el banco." : "Esa parte se pagó en efectivo: no hay nada que comprobar en el banco.");
+    }
     var nueva = mezclar(l, { verificado: !!valor, verificadoTs: ts });
     var pago = mezclar(p, { lineas: reemplazar(p.lineas, indiceLinea, nueva) });
     return { ok: true, estado: mezclar(estado, { pagos: reemplazar(estado.pagos, ip, pago) }), pago: pago, linea: nueva };
@@ -1953,26 +2119,26 @@ var Motor = (function () {
     });
     r.socios = ids.length;
     r.detalle.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0; });
-    r.texto = textoContador(r, "En ese período");
+    r.texto = textoContador(r, "En ese período", estado);
     return r;
   }
-  function textoContador(r, cuando) {
-    if (!r.detectados) return cuando + " la puerta no detectó socios vencidos.";
-    return cuando + " la puerta detectó " + plural(r.detectados, "socio vencido", "socios vencidos") + " = " + fmtDinero(r.detectadosUsd, "USD") + ". " +
-      (r.pagaron ? "De esos, " + (r.pagaron === 1 ? "1 ya pagó" : r.pagaron + " ya pagaron") + " = " + fmtDinero(r.pagaronUsd, "USD") + "." : "Todavía no ha pagado ninguno.");
+  function textoContador(r, cuando, estado) {
+    if (!r.detectados) return cuando + voc(estado, " la puerta no detectó socios vencidos.");
+    return cuando + " la puerta detectó " + voc(estado, plural(r.detectados, "socio vencido", "socios vencidos")) + " = " + fmtMonto(estado, r.detectadosUsd) + ". " +
+      (r.pagaron ? "De esos, " + (r.pagaron === 1 ? "1 ya pagó" : r.pagaron + " ya pagaron") + " = " + fmtMonto(estado, r.pagaronUsd) + "." : "Todavía no ha pagado ninguno.");
   }
   function contadorSemana(estado, hoy) {
     var f = fechaDe(hoy);
     if (!f) return contadorPuerta(estado, "", "");
     var r = contadorPuerta(estado, lunesDe(f), f);
-    r.texto = textoContador(r, "Esta semana");
+    r.texto = textoContador(r, "Esta semana", estado);
     return r;
   }
   function contadorMes(estado, hoy) {
     var f = fechaDe(hoy);
     if (!f) return contadorPuerta(estado, "", "");
     var r = contadorPuerta(estado, f.slice(0, 8) + "01", f);
-    r.texto = textoContador(r, "Este mes");
+    r.texto = textoContador(r, "Este mes", estado);
     return r;
   }
 
@@ -2156,6 +2322,7 @@ var Motor = (function () {
       if (!fila.nombre) fila.errores.push("Falta el nombre.");
       if (!fila.cedula) fila.errores.push("Falta la cédula.");
       else if (!/\d{5,}/.test(fila.cedula)) fila.errores.push("«" + celda("cedula") + "» no parece una cédula (le faltan números).");
+      else if (cedulaLarga(estado, fila.cedula)) fila.errores.push("«" + celda("cedula") + "»: " + MSJ_CEDULA_LARGA);
       else {
         if (vistas[fila.cedula]) {
           var primera = vistas[fila.cedula];
@@ -2284,16 +2451,24 @@ var Motor = (function () {
     return "﻿" + filas.map(function (f) { return f.map(function (c) { return celdaCsv(c, ";"); }).join(";"); }).join("\r\n") + "\r\n";
   }
   function numCsv(cent) { var c = Math.round(cent || 0), a = Math.abs(c); return (c < 0 ? "-" : "") + Math.floor(a / 100) + "," + pad2(a % 100); }
+  // En Colombia los montos van en pesos enteros («70000»); en Venezuela, como siempre («25,00»).
+  function numCsvDe(estado, cent) {
+    if (paisDe(estado) !== "CO") return numCsv(cent);
+    var c = Math.round(cent || 0), a = Math.abs(c);
+    return (c < 0 ? "-" : "") + Math.round(a / 100);
+  }
   function csvSocios(estado, hoy) {
-    var filas = [["Nombre", "Cédula", "Teléfono", "Plan", "Precio USD", "Inicio", "Vence", "Estado", "Días para vencer", "Notas"]];
+    var co = paisDe(estado) === "CO";
+    var filas = [["Nombre", "Cédula", "Teléfono", "Plan", co ? "Precio" : "Precio USD", "Inicio", "Vence", "Estado", "Días para vencer", "Notas"]];
     estado.socios.slice().sort(porNombre).forEach(function (s) {
       var info = estadoSocio(estado, s, hoy) || {};
-      filas.push([s.nombre, s.cedula, comoTexto(s.telefono), info.planNombre || "", numCsv(info.precioUsd), fmtFecha(s.inicio), fmtFecha(s.vence),
+      filas.push([s.nombre, s.cedula, comoTexto(s.telefono), info.planNombre || "", numCsvDe(estado, info.precioUsd), fmtFecha(s.inicio), fmtFecha(s.vence),
         info.titulo ? info.titulo.charAt(0) + info.titulo.slice(1).toLowerCase() : "", info.dias === null || info.dias === undefined ? "" : info.dias, s.notas || ""]);
     });
     return armarCsv(filas);
   }
   function csvPagos(estado) {
+    if (paisDe(estado) === "CO") return csvPagosCO(estado);
     var filas = [["Pago", "Fecha", "Hora", "Socio", "Cédula", "Plan", "Precio USD", "Método", "Moneda", "Monto", "Tasa", "Equivale USD", "Referencia", "Vuelto", "Moneda del vuelto", "Neto del pago USD", "Vencía", "Vence", "Anulado", "Motivo", "Verificado"]];
     estado.pagos.forEach(function (p) {
       p.lineas.forEach(function (l, i) {
@@ -2306,8 +2481,22 @@ var Motor = (function () {
     });
     return armarCsv(filas);
   }
+  // Colombia: una sola moneda; sin las columnas de moneda, tasa ni equivalencia.
+  function csvPagosCO(estado) {
+    var filas = [["Pago", "Fecha", "Hora", "Afiliado", "Cédula", "Plan", "Precio", "Método", "Monto", "Referencia", "Cambio", "Neto del pago", "Vencía", "Vence", "Anulado", "Motivo", "Verificado"]];
+    estado.pagos.forEach(function (p) {
+      p.lineas.forEach(function (l, i) {
+        filas.push([p.id, fmtFecha(p.fecha), p.hora, p.socioNombre, p.socioCedula, p.planNombre, numCsvDe(estado, p.precioUsd), nombreMetodo(l.metodo, estado),
+          numCsvDe(estado, l.monto), l.referencia,
+          i === 0 && p.vuelto ? numCsvDe(estado, p.vuelto.monto) : "", i === 0 ? numCsvDe(estado, p.netoUsd) : "",
+          fmtFecha(p.venceAntes), fmtFecha(p.venceDespues), p.anulado ? "Sí" : "No", p.anuladoMotivo,
+          esVerificable(l.metodo) ? (l.verificado === true ? "Sí" : "No") : ""]);
+      });
+    });
+    return armarCsv(filas);
+  }
   function csvEntradas(estado) {
-    var filas = [["Fecha", "Hora", "Socio", "Cédula", "Estado al llegar", "Resultado"]];
+    var filas = [["Fecha", "Hora", voc(estado, "Socio"), "Cédula", "Estado al llegar", "Resultado"]];
     estado.entradas.forEach(function (e) {
       var s = socioPorId(estado, e.socioId);
       filas.push([fmtFecha(e.fecha), e.hora, s ? s.nombre : "", s ? s.cedula : "", TITULOS[e.estado] ? TITULOS[e.estado].charAt(0) + TITULOS[e.estado].slice(1).toLowerCase() : e.estado, resultadoEntrada(estado, e)]);
@@ -2324,7 +2513,9 @@ var Motor = (function () {
     var demo = !!(opciones && opciones.demo);
     var nuevo = mezclar(pinSinClaro(estado), {}); // el PIN nunca sale legible en el archivo
     nuevo.ajustes = mezclar(nuevo.ajustes, { ultimoRespaldo: ts });
-    var paquete = { app: APP, esquema: ESQUEMA, creado: ts, gimnasio: nuevo.ajustes.gimnasio, conteo: conteoDe(nuevo), datos: nuevo };
+    var co = paisDe(nuevo) === "CO";
+    var paquete = { app: APP, esquema: co ? ESQUEMA_CO : ESQUEMA, creado: ts, gimnasio: nuevo.ajustes.gimnasio, conteo: conteoDe(nuevo), datos: nuevo };
+    if (co) paquete.pais = "CO"; // los respaldos de Venezuela no llevan este campo (quedan como siempre)
     if (demo) paquete.demo = true;
     return { ok: true, estado: nuevo, texto: JSON.stringify(paquete), nombre: "respaldo-" + (demo ? "DEMO" : nombreArchivo(nuevo.ajustes.gimnasio)) + "-" + ts.slice(0, 10) + "-" + ts.slice(11, 13) + ts.slice(14, 16) + ".json" };
   }
@@ -2348,6 +2539,8 @@ var Motor = (function () {
   function validarDatos(d) {
     var i, x, mal = function (que) { return "El respaldo está dañado (" + que + "). No se restauró nada."; };
     if (!esObjeto(d.ajustes)) return mal("ajustes");
+    // ajustes.pais: cualquier valor que no sea "CO" es Venezuela, igual que en paisDe() y migrar() (revisión del
+    // 29/11: antes «"ve"», «""» o null rechazaban el respaldo aunque la versión de antes del modo Colombia lo aceptaba).
     if (d.sec !== undefined && !esObjeto(d.sec)) return mal("contadores");
     if (esObjeto(d.sec)) for (x in d.sec) if (tiene(d.sec, x) && !esEntero(d.sec[x], 0, 1e9)) return mal("contadores");
     if (!d.planes.length) return mal("no tiene planes");
@@ -2389,7 +2582,8 @@ var Motor = (function () {
     catch (e) { return err("Ese archivo no es un respaldo de esta aplicación (no se puede leer)."); }
     if (!paquete || typeof paquete !== "object" || paquete.app !== APP || !paquete.datos) return err("Ese archivo no es un respaldo de esta aplicación.");
     if (typeof paquete.esquema !== "number") return err("El respaldo no dice de qué versión es.");
-    if (paquete.esquema > ESQUEMA) return err("Este respaldo es de una versión más nueva de la aplicación. Actualiza la aplicación antes de restaurarlo.");
+    var esCO = esObjeto(paquete.datos) && esObjeto(paquete.datos.ajustes) && paquete.datos.ajustes.pais === "CO";
+    if (paquete.esquema > (esCO ? ESQUEMA_CO : ESQUEMA)) return err("Este respaldo es de una versión más nueva de la aplicación. Actualiza la aplicación antes de restaurarlo.");
     var d = paquete.datos;
     if (!esObjeto(d) || !Array.isArray(d.socios) || !Array.isArray(d.pagos) || !Array.isArray(d.entradas) || !Array.isArray(d.planes)) return err("El respaldo está incompleto o dañado.");
     if (esDemo(paquete) && !(opciones && opciones.permitirDemo)) return err("Ese respaldo es de la demostración (datos de ejemplo), no de este gimnasio. No se restauró nada.");
@@ -2399,7 +2593,7 @@ var Motor = (function () {
     if (c && (c.socios !== d.socios.length || c.pagos !== d.pagos.length || c.entradas !== d.entradas.length)) return err("El respaldo está incompleto o dañado (no cuadran las cantidades).");
     var m = migrar(d);
     if (!m.ok) return m;
-    return { ok: true, estado: m.estado, creado: paquete.creado || "", conteo: conteoDe(m.estado), gimnasio: m.estado.ajustes.gimnasio, demo: esDemo(paquete) };
+    return { ok: true, estado: m.estado, creado: paquete.creado || "", conteo: conteoDe(m.estado), gimnasio: m.estado.ajustes.gimnasio, demo: esDemo(paquete), pais: paisDe(m.estado) };
   }
   function respaldoAtrasado(estado, hoy) {
     var f = fechaDe(hoy), u = fechaDe(estado.ajustes.ultimoRespaldo);
@@ -2413,11 +2607,11 @@ var Motor = (function () {
     var n = 0, r = respaldoAtrasado(estado, hoy);
     estado.socios.forEach(function (s) { if (s.estado !== "baja") n += 1; });
     var resp = r.nunca ? "todavía sin respaldo" : r.dias <= 0 ? "último respaldo hoy" : "último respaldo hace " + plural(r.dias, "día", "días");
-    return { socios: n, sinRespaldo: r.nunca, diasRespaldo: r.dias, atrasado: r.atrasado, texto: "Datos de este equipo: " + plural(n, "socio", "socios") + " · " + resp };
+    return { socios: n, sinRespaldo: r.nunca, diasRespaldo: r.dias, atrasado: r.atrasado, texto: "Datos de este equipo: " + voc(estado, plural(n, "socio", "socios")) + " · " + resp };
   }
   function borrarTodo(estado, pin, opciones) {
     if (!pinCorrecto(estado, pin)) return err("PIN incorrecto.");
-    var nuevo = nuevoEstado();
+    var nuevo = nuevoEstado(paisDe(estado)); // un gimnasio de Colombia sigue en pesos después de borrar
     if (opciones && opciones.conservarAjustes) {
       nuevo.ajustes = mezclar(estado.ajustes, { ultimoRespaldo: "" });
       nuevo.planes = estado.planes;
@@ -2478,7 +2672,7 @@ var Motor = (function () {
   }
 
   return {
-    APP: APP, VERSION_ESQUEMA: ESQUEMA, METODOS: METODOS, MONEDAS: MONEDAS,
+    APP: APP, VERSION_ESQUEMA: ESQUEMA, VERSION_ESQUEMA_CO: ESQUEMA_CO, METODOS: METODOS, MONEDAS: MONEDAS,
     // fechas y formato
     ahora: ahora, fechaDe: fechaDe, horaDe: horaDe, sumarDias: sumarDias, sumarMeses: sumarMeses, diasEntre: diasEntre,
     fechaValida: fechaValida, leerFecha: leerFecha, fmtFecha: fmtFecha, lunesDe: lunesDe,
@@ -2486,6 +2680,9 @@ var Motor = (function () {
     // estado y ajustes
     nuevoEstado: nuevoEstado, migrar: migrar, cambiarAjustes: cambiarAjustes, fijarTasa: fijarTasa, tasasPorPedir: tasasPorPedir,
     monedasActivas: monedasActivas, metodosDisponibles: metodosDisponibles, equivalentes: equivalentes,
+    // país (modo Colombia)
+    paisDe: paisDe, monedaBase: monedaBase, fmtMonto: fmtMonto, voc: voc, cambiarPais: cambiarPais,
+    nombreMetodo: nombreMetodo, pideReferencia: pideReferencia,
     hayPin: hayPin, pinCorrecto: pinCorrecto, fijarPin: fijarPin,
     // planes
     planesActivos: planesActivos, planDe: planDe, agregarPlan: agregarPlan, editarPlan: editarPlan, quitarPlan: quitarPlan,
@@ -2525,6 +2722,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   var DEMO = !!window.GAD_DEMO;   // la demo trabaja solo en memoria: no lee ni escribe los datos del equipo
   var PWA = !!window.GAD_PWA;     // versión instalable: registra el service worker si se sirve por http(s)
   var INSTALACION = String(window.GAD_INSTALACION || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+  // Archivo armado para Colombia (construir.py: GimnasioAlDia-CO.html, demo-co.html). Solo decide cómo nace un
+  // equipo vacío, dónde guarda (".co") y la demo: el modo de verdad sale de los datos (Motor.paisDe).
+  var PAIS = window.GAD_PAIS === "CO" ? "CO" : "";
   var estado = null;
   var ui = {
     pantalla: "puerta", dia: "", tactil: false, bloqueado: false,
@@ -2549,7 +2749,62 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function marcado(id) { var e = $(id); return !!(e && e.checked); }
   function attr(el, n) { return el && el.getAttribute ? (el.getAttribute("data-" + n) || "") : ""; }
   function mayus(t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); }
-  function dinero(c, m) { return M.fmtDinero(c, m || "USD"); }
+  // Modo Colombia (ajustes.pais = "CO"): una sola moneda, el peso, sin tasa. En Venezuela todo sale igual que siempre.
+  function CO() { return M.paisDe(estado) === "CO"; }
+  function BASE() { return M.monedaBase(estado); }
+  // En Colombia «$ 120.000» lleva un espacio que no se parte: en el teléfono el monto no queda en dos renglones.
+  function dinero(c, m) { var t = M.fmtMonto(estado, c, m); return CO() ? t.replace("$ ", "$\u00a0") : t; }
+  // Vocabulario de Colombia en el HTML («socio» → «afiliado», «captura»/«capture» → «pantallazo»). Solo toca el
+  // texto visible y los valores de placeholder, aria-label y title: nunca data-accion="socio-editar",
+  // data-form="socio" ni otros atributos. En Venezuela devuelve el mismo texto.
+  // Revisión del 29/11: no toca lo que escribió el usuario (nombres de afiliados, del gimnasio y de los planes,
+  // notas, referencias, mensajes: «Los Socios Gym», «Juan Socio») ni el contenido de un <textarea> (el mensaje de
+  // WhatsApp que el dueño edita, el texto para copiar a mano), que se guardaría cambiado sin que nadie lo pidiera.
+  var protegidosCache = { e: null, l: [] };
+  function textosDelUsuario() { // los que tienen «socio» o «captur» (los demás el filtro no los cambiaría), del más largo al más corto
+    if (protegidosCache.e === estado) return protegidosCache.l;
+    var l = [], vistos = {};
+    (function recorrer(v, prof) {
+      if (typeof v === "string") {
+        if (v.length > 5 && !vistos[v] && /socio|captur/i.test(v) && !/^\W*(?:socios?|capturas?|captures?)\W*$/i.test(v)) { vistos[v] = 1; l.push(v); }
+      } else if (v && typeof v === "object" && prof < 4) {
+        if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) recorrer(v[i], prof + 1); }
+        else for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) recorrer(v[k], prof + 1);
+      }
+    })(estado ? { a: estado.ajustes, s: estado.socios, p: estado.planes, g: estado.pagos } : null, 0);
+    l.sort(function (x, y) { return y.length - x.length; });
+    protegidosCache = { e: estado, l: l };
+    return l;
+  }
+  // M.voc sobre un trozo de texto, saltándose los textos del usuario (en HTML van escapados: html = true).
+  function vocSin(t, html) {
+    var l = textosDelUsuario(), guardados = [];
+    t = String(t);
+    if (l.length && /socio|captur/i.test(t)) l.forEach(function (u) {
+      var x = html ? esc(u) : u;
+      if (t.indexOf(x) >= 0) { t = t.split(x).join("\ue000" + guardados.length + "\ue001"); guardados.push(x); }
+    });
+    t = M.voc(estado, t);
+    return guardados.length ? t.replace(/\ue000(\d+)\ue001/g, function (m, i) { return guardados[+i]; }) : t;
+  }
+  function vocTexto(t) { return CO() ? vocSin(t, false) : t; }
+  function vocHtml(h) {
+    if (!CO()) return h;
+    var enTextarea = false;
+    return String(h).split(/(<[^>]*>)/).map(function (t) {
+      if (t.charAt(0) !== "<") return enTextarea ? t : vocSin(t, true);
+      if (/^<textarea\b/i.test(t)) enTextarea = true;
+      else if (/^<\/textarea/i.test(t)) enTextarea = false;
+      return t.replace(/(\s(?:placeholder|aria-label|title)=")([^"]*)(")/g, function (x, a, v, b) { return a + vocSin(v, true) + b; });
+    }).join("");
+  }
+  function EJ_TEL() { return CO() ? "300 1234567" : "0414 1234567"; } // teléfono de ejemplo en los avisos
+  // ¿Se ofrece elegir el país (bienvenida y Ajustes)? Nunca en la demo. En los archivos de Venezuela
+  // (GimnasioAlDia.html, pwa/index.html) solo si el gimnasio ya está en pesos: un equipo venezolano ve la app
+  // exactamente como siempre, aunque el teléfono tome la hora de Bogotá de una antena de la frontera
+  // (revisión del 29/11). Para Colombia se entrega el archivo de Colombia (GimnasioAlDia-CO.html, pwa/index-co.html).
+  function ofrecerPais() { return !DEMO && (CO() || PAIS === "CO"); }
+  function paisBloqueado() { return estado.pagos.length > 0 || estado.entradas.length > 0; }
   function salAzar() {
     var t = "", i, a = null;
     try { if (window.crypto && window.crypto.getRandomValues) { a = new Uint32Array(4); window.crypto.getRandomValues(a); } } catch (e) { a = null; }
@@ -2566,21 +2821,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   }
   function mesLargo(m) { return MESES[+m.slice(5, 7) - 1] + " de " + m.slice(0, 4); }
   function equivTexto(eq) {
-    var p = [dinero(eq.USD, "USD")];
-    if (eq.Bs !== undefined) p.push(dinero(eq.Bs, "Bs"));
-    if (eq.COP !== undefined) p.push(dinero(eq.COP, "COP"));
+    var b = BASE(), p = [dinero(eq[b], b)];
+    if (eq.Bs !== undefined && b !== "Bs") p.push(dinero(eq.Bs, "Bs"));
+    if (eq.COP !== undefined && b !== "COP") p.push(dinero(eq.COP, "COP"));
     return p.join(" · ");
   }
   function otrasMonedas(usd) {
     var eq = M.equivalentes(estado, usd), p = [];
     if (eq.Bs !== undefined) p.push(dinero(eq.Bs, "Bs"));
-    if (eq.COP !== undefined) p.push(dinero(eq.COP, "COP"));
+    if (eq.COP !== undefined && BASE() !== "COP") p.push(dinero(eq.COP, "COP"));
     return p;
   }
-  function nombreMetodo(id) {
-    for (var i = 0; i < M.METODOS.length; i++) if (M.METODOS[i].id === id) return M.METODOS[i].nombre;
-    return id;
-  }
+  function nombreMetodo(id) { return M.nombreMetodo(id, estado); } // «Nequi» en Colombia, «Nequi/Bancolombia» en Venezuela
   function metodoDe(id) {
     var l = M.metodosDisponibles(estado);
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
@@ -2635,7 +2887,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   var Almacen = (function () {
     // Con un identificador de instalación (construir.py --instalacion) cada archivo guarda en su propio sitio:
     // en Chrome todos los archivos abiertos desde file:// comparten el almacenamiento.
-    var SUF = INSTALACION ? "." + INSTALACION : "";
+    // El archivo de Colombia sin identificador guarda en «GimnasioAlDia.co.*»: en la computadora de quien instala,
+    // no abre los datos de prueba del archivo de Venezuela.
+    var SUF = INSTALACION ? "." + INSTALACION : PAIS === "CO" ? ".co" : "";
     var CLAVE = "GimnasioAlDia" + SUF + ".estado", PULSO = "GimnasioAlDia" + SUF + ".pulso", MARCA = "GimnasioAlDia" + SUF + ".marca";
     var BD = "GimnasioAlDia" + SUF, TIENDA = "datos", TOPE_ESPEJO = 3500000;
     var bd = null, sec = 0, relojCopia = null, pendiente = null, alFallar = null, alCambiarFuera = null;
@@ -2762,7 +3016,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var d = document.createElement("div");
     d.className = "aviso" + (tipo ? " aviso-" + tipo : "");
     d.setAttribute("role", tipo === "error" ? "alert" : "status");
-    d.textContent = texto;
+    d.textContent = vocTexto(texto);
     c.appendChild(d);
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, tipo === "error" ? 6500 : 3500);
   }
@@ -2772,7 +3026,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function abrirModal(html, datos) {
     ui.modal = datos || {};
     $("modalCaja").className = "modal-caja" + (ui.modal.ancha ? " ancha" : "");
-    $("modalCuerpo").innerHTML = html;
+    $("modalCuerpo").innerHTML = vocHtml(html);
     $("modal").hidden = false;
     document.body.classList.add("con-modal");
     $("modal").scrollTop = 0;
@@ -2837,7 +3091,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   }
   function abrirWhatsApp(telefono, texto) {
     var url = DEMO ? "https://wa.me/?text=" + encodeURIComponent(texto) : M.enlaceWhatsApp(estado, telefono, texto);
-    if (!url) { aviso("Ese socio no tiene un teléfono válido. Toca «Editar» en su ficha y ponlo así: 0414 1234567.", "error"); return false; }
+    if (!url) { aviso("Ese socio no tiene un teléfono válido. Toca «Editar» en su ficha y ponlo así: " + EJ_TEL() + ".", "error"); return false; }
     if (DEMO) aviso("En la demo el mensaje se abre sin número: eliges tú a quién enviarlo.");
     try { window.open(url, "_blank", "noopener"); } catch (e) { aviso("No se pudo abrir WhatsApp. Revisa que esté instalado en este equipo.", "error"); return false; }
     return true;
@@ -2880,7 +3134,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   // ------------------------------------------------------------------ apariencia (color de marca y tema)
   // Se pone en <html data-color data-tema>; el CSS cambia solo tokens. Se deja una copia corta en el navegador
   // para que el guion del <head> la ponga antes de pintar la próxima vez (la demo no guarda nada).
-  var claveAparienc = "GimnasioAlDia" + (INSTALACION ? "." + INSTALACION : "") + ".apariencia";
+  var claveAparienc = "GimnasioAlDia" + (INSTALACION ? "." + INSTALACION : PAIS === "CO" ? ".co" : "") + ".apariencia";
   // Revisión 29/11: se lee SIEMPRE la misma consulta (ui.mqOscuro, que además queda viva y no la recoge el recolector).
   // En Safari una consulta nueva creada dentro del aviso de cambio todavía trae el valor viejo: desde el segundo cambio
   // el tema quedaba al revés del equipo. Al cambiar, se usa el valor que trae el propio aviso (ui.equipoOscuro).
@@ -2933,9 +3187,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     aviso(mensaje, "ok");
   }
 
+  // Textos fijos de la plantilla que dicen «socio»: en modo Colombia se cambian al pintar (y al cambiar de país).
+  // En Venezuela no se tocan ni se leen: la plantilla ya los trae así.
+  var TEXTOS_FIJOS = [["navSociosTxt", "Socios"], ["puertaCampoTxt", "Cédula o nombre del socio"], ["sociosTitulo", "Socios"], ["sociosNuevo", "Nuevo socio"], ["sociosBuscarTxt", "Buscar socio"]];
+  var ARIA_FIJOS = [["p-socios", "Socios"], ["sociosFiltros", "Filtrar socios"]];
+  function textosFijos() {
+    var p = CO() ? "CO" : "VE";
+    if (p === (ui.textosPais || "VE")) return;
+    ui.textosPais = p;
+    TEXTOS_FIJOS.forEach(function (x) { var e = $(x[0]); if (e) e.textContent = M.voc(estado, x[1]); });
+    ARIA_FIJOS.forEach(function (x) { var e = $(x[0]); if (e && e.setAttribute) e.setAttribute("aria-label", M.voc(estado, x[1])); });
+  }
+
   function pintar() {
     if (!estado) return;
     aplicarApariencia();
+    textosFijos();
     pintarCabecera();
     try { document.body.setAttribute("data-pantalla", ui.pantalla); } catch (e) {} // los avisos suben en Cobrar (allí abajo está «Registrar pago»)
     for (var i = 0; i < PANTALLAS.length; i++) $("p-" + PANTALLAS[i]).hidden = PANTALLAS[i] !== ui.pantalla;
@@ -3043,6 +3310,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     for (var i = estado.entradas.length - 1; i >= 0; i--) if (estado.entradas[i].id === id) return estado.entradas[i];
     return null;
   }
+  function pistaDemo() { return CO() && window.GAD_DEMO_PISTA_CO ? window.GAD_DEMO_PISTA_CO : window.GAD_DEMO_PISTA; }
   function botonRes(accion, texto, tecla, clase) {
     return '<button type="button" class="btn ' + (clase || "") + '" data-accion="' + accion + '">' + texto + (tecla ? " <kbd>" + tecla + "</kbd>" : "") + "</button>";
   }
@@ -3054,13 +3322,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (c.setAttribute) c.setAttribute("aria-live", r ? "polite" : "off");
     if (!r) {
       ui.puerta.vivo = setTimeout(function () { ui.puerta.vivo = null; var x = $("puertaResultado"); if (x && x.setAttribute) x.setAttribute("aria-live", "polite"); }, 150);
-      c.innerHTML = '<div class="resultado res-reposo' + (estado.socios.length ? "" : " res-vacio") + '">' + logo() + (estado.socios.length
+      c.innerHTML = vocHtml('<div class="resultado res-reposo' + (estado.socios.length ? "" : " res-vacio") + '">' + logo() + (estado.socios.length
         ? '<div class="grande">Escribe la cédula y <span class="solo-teclado">pulsa Enter</span><span class="solo-tactil">toca «Consultar»</span></div>' +
           '<div class="reposo-extra">También sirve parte del nombre o un lector de código de barras.</div>'
         : '<div class="grande">Aquí verás quién puede pasar</div><div>Cuando inscribas socios, al escribir su cédula sale en verde si está al día y en rojo si debe.</div>') +
         // En la demo, las cédulas de prueba: a la vista en pantallas anchas y plegadas en el teléfono (ahí el panel «Hoy» va justo debajo).
-        (DEMO && window.GAD_DEMO_PISTA ? '<div class="pista reposo-extra">' + esc(window.GAD_DEMO_PISTA) + "</div>" +
-          '<details class="pista-plegada"><summary>Cédulas de prueba</summary><p>' + esc(window.GAD_DEMO_PISTA) + "</p></details>" : "") + "</div>";
+        (DEMO && pistaDemo() ? '<div class="pista reposo-extra">' + esc(pistaDemo()) + "</div>" +
+          '<details class="pista-plegada"><summary>Cédulas de prueba</summary><p>' + esc(pistaDemo()) + "</p></details>" : "") + "</div>");
       return;
     }
     // Si se vuelve a pintar sin reiniciar la cuenta (cambio de día, otra pestaña), la barrita sigue donde iba.
@@ -3112,7 +3380,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       else b = botonRes("puerta-cobrar", "Reingresar y cobrar", "F2", "btn-primario") + botonRes("puerta-listo", "Listo", "Esc", "");
       h += '<div class="res-botones">' + b + "</div>" + cuenta + "</div>";
     }
-    c.innerHTML = h;
+    c.innerHTML = vocHtml(h);
   }
   function cifra(n, texto, roja) { return '<div class="cifra' + (roja ? " roja" : "") + '"><b>' + esc(n) + "</b><span>" + esc(texto) + "</span></div>"; }
   // Una cifra del panel «Hoy» que se toca para ir a la pantalla que la explica (Caja o Vencidos).
@@ -3136,8 +3404,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var dp = rh.diasPronto;
     var h = '<h2>Hoy</h2><div id="puertaCifras" class="cifras hoy-cifras">' +
       '<div class="cifra hoy-tel"><b>' + rh.entradas + "</b><span>Entradas hoy</span></div>" +
-      cifraToca(dinero(rh.cobradoUsd), "Cobrado hoy", rh.cobradoBs !== undefined ? dinero(rh.cobradoBs, "Bs") : "", "caja") +
-      cifraToca(dinero(rh.porCobrarUsd), "Por cobrar", plural(rh.vencidos, "vencido", "vencidos"), "vencidos", rh.porCobrarUsd > 0 ? " roja" : "", true) +
+      cifraToca(dinero(rh.cobradoUsd), "Cobrado hoy", rh.cobradoBs !== undefined ? dinero(rh.cobradoBs, "Bs") : "", "caja", CO() ? " cifra-co" : "") +
+      cifraToca(dinero(rh.porCobrarUsd), "Por cobrar", plural(rh.vencidos, "vencido", "vencidos"), "vencidos", (rh.porCobrarUsd > 0 ? " roja" : "") + (CO() ? " cifra-co" : ""), !CO()) +
       cifraToca(rh.vencenPronto, "Vencen pronto", dp === 0 ? "hoy" : dp === 1 ? "hoy o mañana" : "en " + dp + " días o menos", "#hoy-pronto", " hoy-tel") + "</div>" +
       '<div class="cifras hoy-ancho">' + cifra(c.entradas, c.entradas === 1 ? "entrada" : "entradas") + cifra(c.vencidosDetectados, c.vencidosDetectados === 1 ? "vencido detectado" : "vencidos detectados", c.vencidosDetectados > 0) +
       cifra(c.pagaron, c.pagaron === 1 ? "pagó" : "pagaron") + cifra(c.pasaronDebiendo, c.pasaronDebiendo === 1 ? "pasó debiendo" : "pasaron debiendo", c.pasaronDebiendo > 0) + "</div>";
@@ -3152,7 +3420,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       h += "</ul>";
     }
     h += firma();
-    $("puertaHoy").innerHTML = h;
+    $("puertaHoy").innerHTML = vocHtml(h);
+  }
+  // Primer paso de la bienvenida: dónde está el gimnasio (solo si se ofrece y aún no hay cobros ni entradas).
+  // En pesos no se nombran las otras monedas: solo el enlace para pasar a Venezuela.
+  function pasoPais() {
+    if (!ofrecerPais() || paisBloqueado()) return "";
+    if (CO()) return '<li>¿Dónde está el gimnasio? <strong>Colombia</strong>: todo se cobra en pesos. <button type="button" class="enlace" data-accion="pais-elegir" data-p="VE">Está en Venezuela</button></li>';
+    return '<li>¿Dónde está el gimnasio?<div class="chips" role="group" aria-label="País del gimnasio" style="margin-top:6px">' +
+      '<button type="button" class="chip" data-accion="pais-elegir" data-p="VE" aria-pressed="true">Venezuela: dólares y bolívares</button>' +
+      '<button type="button" class="chip" data-accion="pais-elegir" data-p="CO" aria-pressed="false">Colombia: pesos</button></div></li>';
   }
   function pintarPuertaAvisos() {
     var h = "";
@@ -3167,7 +3444,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         '<button type="button" class="btn" data-accion="socio-nuevo">Inscribir un socio</button></div></div>';
       else {
         // Primer día: bienvenida con los pasos (no un aviso amarillo). «Restaurar» queda como enlace en la ayuda.
-        var pasos = (estado.ajustes.gimnasio === "Mi Gimnasio" ? '<li>Pon el nombre de tu gimnasio y tus precios en <button type="button" class="enlace" data-ir="ajustes">Ajustes</button>.</li>' : "") +
+        var pasos = pasoPais() + (estado.ajustes.gimnasio === "Mi Gimnasio" ? '<li>Pon el nombre de tu gimnasio y tus precios en <button type="button" class="enlace" data-ir="ajustes">Ajustes</button>.</li>' : "") +
           "<li>Pega la lista que ya tienes en Excel, o inscribe a cada socio cuando llegue.</li><li>Escribe una cédula aquí abajo: verde pasa, rojo debe.</li>";
         h += '<div class="bienvenida"><h2>Empecemos: carga tus socios</h2><p>En unos minutos la recepción queda lista.</p><ol class="pasos">' + pasos + "</ol>" +
           '<div class="botones"><button type="button" class="btn btn-primario" data-accion="importar-abrir">Importar desde Excel</button>' +
@@ -3175,11 +3452,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
           '<p class="ayuda" style="margin-top:12px">¿Ya tenías socios en esta app y no salen? Pasa cuando se abre en otro navegador o en una ventana de incógnito: ábrela desde el icono de siempre o <button type="button" class="enlace" data-accion="respaldo-restaurar">restaura tu respaldo</button>.</p></div>';
       }
     }
-    $("puertaAvisos").innerHTML = h;
+    $("puertaAvisos").innerHTML = vocHtml(h);
   }
   function pintarPuerta() {
     var ld = lineaDatos();
-    $("puertaDatos").innerHTML = ld;
+    $("puertaDatos").innerHTML = vocHtml(ld);
     // La línea de datos va discreta al pie; solo sube arriba, como aviso, cuando pide guardar respaldo.
     $("puertaDatos").className = "linea-datos" + (ld.indexOf("<button") >= 0 ? " pide-respaldo" : "");
     pintarPuertaAvisos();
@@ -3246,9 +3523,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       if (c === "aldia") n.aldia += 1; else if (c === "pronto") n.pronto += 1; else if (c === "vencido" || c === "sinpago") n.vencidos += 1;
       else if (c === "congelado") n.congelados += 1; else if (c === "baja") n.baja += 1;
     });
-    $("sociosFiltros").innerHTML = FILTROS.map(function (f) {
+    $("sociosFiltros").innerHTML = vocHtml(FILTROS.map(function (f) {
       return '<button type="button" class="chip" data-accion="socios-filtro" data-f="' + f[0] + '" aria-pressed="' + (ui.socios.filtro === f[0]) + '">' + f[1] + " (" + n[f[0]] + ")</button>";
-    }).join("");
+    }).join(""));
     var b = $("sociosBuscar");
     if (b.value !== ui.socios.texto) b.value = ui.socios.texto;
     // Sin socios no hay qué buscar ni filtrar: queda solo el estado vacío con sus botones.
@@ -3264,7 +3541,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     else if (!l.length) h = '<p class="vacio">Ningún socio coincide con lo que buscas. Revisa cómo lo escribiste o prueba con la cédula.</p>';
     l.slice(0, ui.socios.limite).forEach(function (x) { h += filaSocio(x, "ficha"); });
     if (l.length > ui.socios.limite) h += '<div class="botones"><button type="button" class="btn" data-accion="socios-mas">Ver más (' + (l.length - ui.socios.limite) + ")</button></div>";
-    $("sociosLista").innerHTML = h;
+    $("sociosLista").innerHTML = vocHtml(h);
   }
   function dato(nombre, valor) { return "<div><span>" + esc(nombre) + "</span><b>" + esc(valor) + "</b></div>"; }
   function lineasTexto(p) {
@@ -3275,7 +3552,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function tablaPagos(pagos, conSocio) {
     if (!pagos.length) return '<p class="vacio">No hay cobros.</p>';
     var h = '<div class="tabla-caja"><table class="tabla tabla-pagos"><thead><tr><th>Fecha</th>' + (conSocio ? "<th>Socio</th>" : "") +
-      '<th>Plan</th><th>Cómo pagó</th><th class="num">En USD</th><th>Al día hasta</th><th></th></tr></thead><tbody>';
+      '<th>Plan</th><th>Cómo pagó</th><th class="num">' + (CO() ? "Pagó" : "En USD") + '</th><th>Al día hasta</th><th></th></tr></thead><tbody>';
     pagos.forEach(function (p) {
       h += "<tr" + (p.anulado ? ' class="anulado"' : "") + '><td class="tp-fecha">' + esc(M.fmtFecha(p.fecha).slice(0, 5) + " " + p.hora) + "</td>" +
         (conSocio ? '<td class="tp-socio">' + esc(p.socioNombre) + "</td>" : "") + '<td class="tp-plan">' + esc(p.planNombre) + '</td><td class="tp-como">' + esc(lineasTexto(p)) + '</td><td class="num tp-usd">' + dinero(p.netoUsd) +
@@ -3326,7 +3603,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var h = cabModal(s ? "Editar socio" : "Nuevo socio") + '<form data-form="socio" autocomplete="off">' +
       '<div class="campo"><label for="socNombre">Nombre y apellido</label><input id="socNombre" type="text" autocomplete="off" data-foco value="' + esc(s ? s.nombre : p.nombre || "") + '"></div>' +
       '<div class="fila-campos"><div class="campo"><label for="socCedula">Cédula</label><input id="socCedula" type="text" inputmode="numeric" autocomplete="off" value="' + esc(s ? s.cedula : p.cedula || "") + '"></div>' +
-      '<div class="campo"><label for="socTelefono">Teléfono (WhatsApp)</label><input id="socTelefono" type="tel" autocomplete="off" placeholder="0414 1234567" value="' + esc(s ? s.telefono : "") + '"></div></div>' +
+      '<div class="campo"><label for="socTelefono">Teléfono (WhatsApp)</label><input id="socTelefono" type="tel" autocomplete="off" placeholder="' + EJ_TEL() + '" value="' + esc(s ? s.telefono : "") + '"></div></div>' +
       '<div class="fila-campos"><div class="campo"><label for="socPlan">Plan</label><select id="socPlan">' + opcionesPlan(plan, s ? s.planId : "") + "</select></div>" +
       '<div class="campo"><label for="socInicio">Fecha de inicio</label><input id="socInicio" type="date" value="' + esc(s ? s.inicio : hoy()) + '"></div></div>';
     if (!s) h += '<div class="campo"><label for="socVence">Ya pagó hasta (opcional)</label><input id="socVence" type="date" value="">' +
@@ -3349,7 +3626,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     e.setAttribute("aria-invalid", "true");
     e.setAttribute("aria-describedby", "errorCampo");
     n = document.createElement("p");
-    n.id = "errorCampo"; n.className = "nota-error"; n.setAttribute("role", "alert"); n.textContent = texto;
+    n.id = "errorCampo"; n.className = "nota-error"; n.setAttribute("role", "alert"); n.textContent = vocTexto(texto);
     n.campo = e; ui.errorCampo = n;
     e.parentNode.appendChild(n);
     try { e.focus(); } catch (x) {}
@@ -3370,11 +3647,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       for (var k = 0; k < CAMPO_SOCIO.length; k++) if (CAMPO_SOCIO[k][0].test(r.error) && marcarCampo(CAMPO_SOCIO[k][1], r.error)) return;
       marcarCampo(null, "");
     }
+    // Colombia (revisión del 29/11): un teléfono que no sirve para WhatsApp no se guarda; antes entraba con un aviso
+    // que duraba segundos y el dueño se enteraba días después, al tocar WhatsApp. Vacío sí se puede.
+    if (r && r.ok && CO() && String(d.telefono).trim() && !M.telefonoWa(estado, d.telefono)) {
+      var mt = "Ese teléfono no sirve para WhatsApp. Escribe un celular de 10 cifras que empiece por 3 (por ejemplo 300 1234567), un número de otro país con su código empezando por + o deja el campo vacío.";
+      if (!marcarCampo("socTelefono", mt)) aviso(mt, "error");
+      return;
+    }
     if (!aplicar(r)) return;
     var id = r.socio.id;
     cerrarModal();
     aviso(m.id ? "Cambios guardados." : "Socio inscrito: " + r.socio.nombre + ".", "ok");
-    if (r.socio.telefono && !M.telefonoWa(estado, r.socio.telefono)) aviso("Ojo: con ese teléfono no se le podrá escribir por WhatsApp. Revísalo (por ejemplo 0414 1234567).", "error");
+    if (r.socio.telefono && !M.telefonoWa(estado, r.socio.telefono)) aviso("Ojo: con ese teléfono no se le podrá escribir por WhatsApp. Revísalo (por ejemplo " + EJ_TEL() + ").", "error");
     if (cobrar) { nuevoCobro(id, m.origen); ir("cobrar"); return; }
     pintar();
     if (m.id) abrirFicha(id);
@@ -3394,7 +3678,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     ui.imp = { texto: "", columnas: null, encabezado: null, actualizar: false, planDef: "", vista: null };
     abrirModal(cabModal("Importar socios desde Excel") +
       "<p>En Excel selecciona las filas de tus socios (nombre, cédula, teléfono, plan y fecha de vencimiento), cópialas y pégalas aquí. <strong>No se importa nada hasta que confirmes.</strong></p>" +
-      '<div class="campo"><label for="impTexto">Filas copiadas de Excel</label><textarea id="impTexto" rows="6" data-entrada="imp-texto" data-foco spellcheck="false" placeholder="María Pérez	12345678	0414 1234567	Mensual	15/12/2026"></textarea></div>' +
+      '<div class="campo"><label for="impTexto">Filas copiadas de Excel</label><textarea id="impTexto" rows="6" data-entrada="imp-texto" data-foco spellcheck="false" placeholder="' + (CO() ? "Andrea Jaimes	1090123456	300 1234567	Mensualidad	15/12/2026" : "María Pérez	12345678	0414 1234567	Mensual	15/12/2026") + '"></textarea></div>' +
       '<div id="impVista"></div>', { tipo: "importar", ancha: true });
     pintarImpVista();
   }
@@ -3413,7 +3697,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (im.encabezado !== null) o.encabezado = im.encabezado;
     if (im.planDef) o.planPorDefecto = im.planDef;
     var v = im.vista = M.importarVistaPrevia(estado, im.texto, hoy(), o);
-    if (!v.ok) { c.innerHTML = '<p class="nota-error">' + esc(v.error) + "</p>"; return; }
+    if (!v.ok) { c.innerHTML = vocHtml('<p class="nota-error">' + esc(v.error) + "</p>"); return; }
     var muestra = muestraImp(im.texto, v.tieneEncabezado), r = v.resumen;
     h += '<h3>Qué es cada columna</h3><div class="imp-columnas">';
     v.columnas.forEach(function (col, i) {
@@ -3447,7 +3731,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (v.filas.length > 250) h += '<p class="ayuda">Se muestran las primeras 250 filas; se importan todas las que estén listas.</p>';
     h += '<div class="botones"><button type="button" class="btn btn-primario btn-grande" data-accion="importar-confirmar"' + (r.validas ? "" : " disabled") + ">Importar " +
       plural(r.validas, "socio", "socios") + '</button><button type="button" class="btn btn-grande" data-accion="modal-cerrar">Cancelar</button></div>';
-    c.innerHTML = h;
+    c.innerHTML = vocHtml(h);
   }
 
   // ------------------------------------------------------------------ COBRAR
@@ -3470,6 +3754,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       var t = String(l.monto || "").trim();
       if (!t) return;
       var n = M.aCentavos(t);
+      // en pesos, una letra en el monto («7o000», «7e4») no se lee como 7.000 ni 74: se avisa (revisión del 29/11)
+      if (CO() && /[^\d\s.,$]/.test(t)) n = NaN;
       if (isNaN(n)) { if (!error) error = "No se entiende el monto de la forma de pago " + (i + 1) + "."; return; }
       out.push({ metodo: l.metodo, moneda: l.moneda, monto: n, referencia: l.ref });
     });
@@ -3485,7 +3771,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     return r;
   }
   function tasaVieja(moneda) {
-    if (moneda === "USD") return false;
+    if (moneda === BASE()) return false;
     return !(+estado.ajustes.tasas[moneda] > 0) || estado.ajustes.tasaFecha[moneda] !== hoy();
   }
   function enfocarCobro() {
@@ -3500,7 +3786,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     else if (cb) cb();
   }
   function abrirTasa(cb) {
-    var ms = M.monedasActivas(estado).filter(function (m) { return m !== "USD"; }), h0 = hoy();
+    var ms = M.monedasActivas(estado).filter(function (m) { return m !== BASE(); }), h0 = hoy();
     if (!ms.length) { if (cb) cb(); return; }
     var h = cabModal("Tasa de hoy") + '<form data-form="tasa"><p>¿A cuánto está el dólar hoy? Los pagos de antes se quedan con la tasa con la que se cobraron.</p>';
     ms.forEach(function (m, i) {
@@ -3515,12 +3801,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function pintarCobroSugerencias() {
     var c = $("cobroSugerencias"), t = ui.cobro.busca, h = "";
     if (!c) return;
-    if (!String(t).trim()) { c.innerHTML = '<p class="ayuda">Escribe parte del nombre o la cédula y elige al socio. Desde la Puerta entras directo con «Cobrar ahora».</p>'; return; }
+    if (!String(t).trim()) { c.innerHTML = vocHtml('<p class="ayuda">Escribe parte del nombre o la cédula y elige al socio. Desde la Puerta entras directo con «Cobrar ahora».</p>'); return; }
     var l = M.buscarSocios(estado, t, hoy(), "todos").concat(M.buscarSocios(estado, t, hoy(), "baja")).slice(0, 8);
     ui.cobro.primero = l.length ? l[0].socio.id : "";
     if (!l.length) h = '<p class="vacio">Ningún socio coincide. Si es nuevo, inscríbelo primero.</p><div class="botones"><button type="button" class="btn" data-accion="socio-nuevo">Nuevo socio</button></div>';
     l.forEach(function (x) { h += filaSocio(x, "cobro-socio"); });
-    c.innerHTML = h;
+    c.innerHTML = vocHtml(h);
   }
   function pintarCobroPrecio() {
     var c = ui.cobro, p = M.planDe(estado, c.planId), e = $("cobroPrecio");
@@ -3530,20 +3816,20 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (rec > 0 && eq.Bs !== undefined) h += '<p class="ayuda">El monto en bolívares ya incluye el recargo del ' + esc(String(rec).replace(".", ",")) + " %.</p>";
     if (v) h += "<p>Quedará al día hasta el <strong>" + esc(M.fmtFecha(v.vence)) + "</strong> " +
       (v.base === "vencimiento" ? "(se suma a continuación de su vencimiento del " + esc(M.fmtFecha(v.venceAntes)) + ")" : v.base === "inicio" ? "(cuenta desde su fecha de inicio)" : "(cuenta desde hoy)") + ".</p>";
-    e.innerHTML = h;
+    e.innerHTML = vocHtml(h);
   }
   function pintarCobroTasas() {
     var e = $("cobroTasas"), h = "", h0 = hoy();
     if (!e) return;
     M.monedasActivas(estado).forEach(function (m) {
-      if (m === "USD") return;
+      if (m === BASE()) return;
       var t = +estado.ajustes.tasas[m] || 0, f = estado.ajustes.tasaFecha[m];
       if (!(t > 0)) h += '<span class="nota-error">Falta la tasa de ' + m + ".</span> ";
       else if (f !== h0) h += '<span class="nota-error">Tasa ' + m + " del " + esc(M.fmtFecha(f)) + ": " + esc(M.fmtTasa(t)) + " (sin confirmar hoy).</span> ";
       else h += "Tasa de hoy: <strong>" + m + " " + esc(M.fmtTasa(t)) + "</strong> por dólar. ";
     });
     if (h) h = '<p style="margin-bottom:4px">' + h + '<button type="button" class="btn btn-chico" data-accion="cobro-tasa">Cambiar tasa</button></p>';
-    e.innerHTML = h;
+    e.innerHTML = vocHtml(h);
   }
   function pintarCobroLineas() {
     var e = $("cobroLineas"), ms = M.metodosDisponibles(estado), n = ui.cobro.lineas.length, h = "";
@@ -3555,12 +3841,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         ms.map(function (x) { return '<option value="' + x.id + '"' + (x.id === met.id ? " selected" : "") + ">" + esc(x.nombre) + "</option>"; }).join("") + "</select></div>" +
         (varias ? '<div><label for="lpMon' + i + '">Moneda</label><select id="lpMon' + i + '" data-cambio="cobro-moneda" data-i="' + i + '">' +
           met.monedas.map(function (x) { return '<option value="' + x + '"' + (x === l.moneda ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>" : "") + "</div>" +
-        '<div class="lp-monto"><label for="lpMonto' + i + '">Monto en ' + esc(l.moneda) + '</label><input id="lpMonto' + i + '" type="text" inputmode="decimal" autocomplete="off" data-entrada="cobro-monto" data-i="' + i + '" value="' + esc(l.monto) + '"></div>' +
+        '<div class="lp-monto"><label for="lpMonto' + i + '">Monto en ' + (CO() ? "pesos" : esc(l.moneda)) + '</label><input id="lpMonto' + i + '" type="text" inputmode="decimal" autocomplete="off" data-entrada="cobro-monto" data-i="' + i + '" value="' + esc(l.monto) + '"></div>' +
         '<div class="lp-falta"><button type="button" class="btn" data-accion="cobro-completar" data-i="' + i + '">Lo que falta</button></div>' +
-        '<div class="lp-ref">' + (met.efectivo ? "" : '<label for="lpRef' + i + '">Referencia (últimos 4–6 dígitos)</label><input id="lpRef' + i + '" type="text"' + (met.id === "pago_movil" || met.id === "transferencia_bs" ? ' inputmode="numeric"' : "") + ' autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" data-entrada="cobro-ref" data-i="' + i + '" value="' + esc(l.ref) + '">') + "</div>" +
+        '<div class="lp-ref">' + (!M.pideReferencia(met.id) ? "" : '<label for="lpRef' + i + '">Referencia (últimos 4–6 dígitos)</label><input id="lpRef' + i + '" type="text"' + (met.id === "pago_movil" || met.id === "transferencia_bs" ? ' inputmode="numeric"' : "") + ' autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" data-entrada="cobro-ref" data-i="' + i + '" value="' + esc(l.ref) + '">') + "</div>" +
         '<div class="lp-quitar">' + (n > 1 ? '<button type="button" class="btn-x" data-accion="cobro-quitar" data-i="' + i + '" aria-label="Quitar esta forma de pago">×</button>' : "") + "</div></div>";
     });
-    e.innerHTML = h;
+    e.innerHTML = vocHtml(h);
   }
   function pintarCobroResumen() {
     var e = $("cobroResumen"), b = $("cobroRegistrar"), r, h = "";
@@ -3568,27 +3854,27 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     r = calculoCobro();
     e.className = "resumen-cobro" + (r.ok && r.cubre ? " completo" : " con-falta"); // la barra de la izquierda: verde completo, roja falta
     if (!r.ok) {
-      e.innerHTML = '<div class="estado-cobro falta">' + esc(r.error) + "</div>";
+      e.innerHTML = vocHtml('<div class="estado-cobro falta">' + esc(r.error) + "</div>");
       if (b) b.disabled = true;
       return;
     }
     if (r.lineas.length) h += "<div>" + r.lineas.map(function (l) {
-      return esc(nombreMetodo(l.metodo)) + ": <strong>" + dinero(l.monto, l.moneda) + "</strong>" + (l.moneda !== "USD" ? " = " + dinero(l.abona) : "") + (l.referencia ? " · ref. " + esc(l.referencia) : "");
+      return esc(nombreMetodo(l.metodo)) + ": <strong>" + dinero(l.monto, l.moneda) + "</strong>" + (l.moneda !== BASE() ? " = " + dinero(l.abona) : "") + (l.referencia ? " · ref. " + esc(l.referencia) : "");
     }).join("<br>") + "</div>";
     if (!r.cubre) {
-      h += '<div class="estado-cobro falta">Falta ' + (r.faltaEn.moneda === "USD" ? esc(equivTexto(M.equivalentes(estado, r.faltaUsd))) : dinero(r.faltaUsd) + " = " + dinero(r.faltaEn.monto, r.faltaEn.moneda)) + "</div>";
+      h += '<div class="estado-cobro falta">Falta ' + (r.faltaEn.moneda === BASE() ? esc(equivTexto(M.equivalentes(estado, r.faltaUsd))) : dinero(r.faltaUsd) + " = " + dinero(r.faltaEn.monto, r.faltaEn.moneda)) + "</div>";
     } else if (r.vuelto) {
-      var ops = M.monedasActivas(estado).filter(function (m) { return m === "USD" || +estado.ajustes.tasas[m] > 0; });
-      h += '<div class="estado-cobro cubre">' + icono("ok") + " Completo. Vuelto: " + dinero(r.vuelto.monto, r.vuelto.moneda) + (r.vuelto.moneda !== "USD" ? " (" + dinero(r.vuelto.usd) + ")" : "") + "</div>";
+      var ops = M.monedasActivas(estado).filter(function (m) { return m === BASE() || +estado.ajustes.tasas[m] > 0; });
+      h += '<div class="estado-cobro cubre">' + icono("ok") + " Completo. Vuelto: " + dinero(r.vuelto.monto, r.vuelto.moneda) + (r.vuelto.moneda !== BASE() ? " (" + dinero(r.vuelto.usd) + ")" : "") + "</div>";
       if (ops.length > 1) h += '<div class="campo" style="max-width:240px;margin:8px 0 0"><label for="cobroVuelto">Dar el vuelto en</label><select id="cobroVuelto" data-cambio="cobro-vuelto">' +
         ops.map(function (m) { return '<option value="' + m + '"' + (m === r.vuelto.moneda ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></div>";
     } else h += '<div class="estado-cobro cubre">' + icono("ok") + " Completo</div>";
-    e.innerHTML = h;
+    e.innerHTML = vocHtml(h);
     if (b) b.disabled = !r.cubre;
   }
   function pintarCobroHoy() {
     var pagos = M.cajaDia(estado, hoy()).pagos.slice().reverse();
-    $("cobroHoy").innerHTML = '<div class="tarjeta"><h2>Cobros de hoy (' + pagos.length + ")</h2>" + (pagos.length ? tablaPagos(pagos, true) : '<p class="vacio">Hoy todavía no se ha cobrado nada.</p>') + "</div>";
+    $("cobroHoy").innerHTML = vocHtml('<div class="tarjeta"><h2>Cobros de hoy (' + pagos.length + ")</h2>" + (pagos.length ? tablaPagos(pagos, true) : '<p class="vacio">Hoy todavía no se ha cobrado nada.</p>') + "</div>");
   }
   function pintarCobroHecho() {
     var c = ui.cobro, p = pagoPorId(c.hecho), pid;
@@ -3596,21 +3882,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     pid = ' data-id="' + esc(p.id) + '"';
     var puerta = '<button type="button" class="btn btn-grande' + (c.origen === "puerta" ? " btn-primario" : "") + '" data-accion="cobro-volver-puerta"' + (c.origen === "puerta" ? ' id="cobroSeguir"' : "") + ">Volver a la puerta</button>";
     var otro = '<button type="button" class="btn btn-grande' + (c.origen === "puerta" ? "" : " btn-primario") + '" data-accion="cobro-otro"' + (c.origen === "puerta" ? "" : ' id="cobroSeguir"') + ">Otro cobro</button>";
-    $("cobroCuerpo").innerHTML = '<div class="barra-acciones"><h1>Cobrar</h1></div><div class="exito"><h2>' + icono("ok") + " Pago registrado</h2><p><strong>" + esc(p.socioNombre) +
+    $("cobroCuerpo").innerHTML = vocHtml('<div class="barra-acciones"><h1>Cobrar</h1></div><div class="exito"><h2>' + icono("ok") + " Pago registrado</h2><p><strong>" + esc(p.socioNombre) +
       "</strong> queda al día hasta el <strong>" + esc(M.fmtFecha(p.venceDespues)) + "</strong>." + (p.vuelto ? " Vuelto: <strong>" + dinero(p.vuelto.monto, p.vuelto.moneda) + "</strong>." : "") +
       (c.reactivado ? " Se reactivó al socio." : "") + "</p>" + recibo(p) + '<div class="botones">' +
       (c.origen === "puerta" ? puerta : otro) +
       '<button type="button" class="btn btn-grande" data-accion="copiar-comprobante"' + pid + ">Copiar comprobante</button>" +
       '<button type="button" class="btn btn-grande btn-wa" data-accion="wa-comprobante"' + pid + ">" + icono("wa") + " Enviar por WhatsApp</button>" +
-      (c.origen === "puerta" ? otro : puerta) + "</div></div>";
+      (c.origen === "puerta" ? otro : puerta) + "</div></div>");
   }
   function pintarCobrar() {
     var c = ui.cobro, h = '<div class="barra-acciones"><h1>Cobrar</h1></div>', planes = M.planesActivos(estado);
     if (!c) { nuevoCobro("", ""); c = ui.cobro; }
     if (c.hecho) { pintarCobroHecho(); pintarCobroHoy(); return; }
     if (!estado.socios.length) { // sin socios no hay a quién cobrar: se dice qué hacer, sin pedir la tasa
-      $("cobroCuerpo").innerHTML = h + vacioGrande("cobrar", "Primero carga a tus socios", "Para cobrar, el socio tiene que estar en la lista. Importa la que tienes en Excel, o inscríbelo con «Guardar y cobrar» y el cobro sigue de una vez.",
-        BOTONES_EMPEZAR, true);
+      $("cobroCuerpo").innerHTML = vocHtml(h + vacioGrande("cobrar", "Primero carga a tus socios", "Para cobrar, el socio tiene que estar en la lista. Importa la que tienes en Excel, o inscríbelo con «Guardar y cobrar» y el cobro sigue de una vez.",
+        BOTONES_EMPEZAR, true));
       $("cobroHoy").innerHTML = "";
       return;
     }
@@ -3619,7 +3905,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       c.socioId = "";
       h += '<div class="tarjeta"><label for="cobroBusca">¿A quién le cobras?</label><input id="cobroBusca" type="search" data-entrada="cobro-busca" autocomplete="off" placeholder="Nombre o cédula" value="' + esc(c.busca) +
         '"><div id="cobroSugerencias" class="sugerencias"></div></div>';
-      $("cobroCuerpo").innerHTML = h;
+      $("cobroCuerpo").innerHTML = vocHtml(h);
       pintarCobroSugerencias(); pintarCobroHoy();
       return;
     }
@@ -3636,7 +3922,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       '<div class="campo"><label for="cobroNota">Nota (opcional)</label><input id="cobroNota" type="text" autocomplete="off" data-entrada="cobro-nota" value="' + esc(c.nota) + '"></div>' +
       '<div class="botones barra-registrar"><button type="button" id="cobroRegistrar" class="btn btn-primario btn-grande" data-accion="cobro-registrar">Registrar pago</button>' +
       '<button type="button" class="btn btn-grande" data-accion="cobro-cancelar">Cancelar</button></div></div>';
-    $("cobroCuerpo").innerHTML = h;
+    $("cobroCuerpo").innerHTML = vocHtml(h);
     pintarCobroPrecio(); pintarCobroTasas(); pintarCobroLineas(); pintarCobroResumen(); pintarCobroHoy();
   }
   function completarLinea(i) {
@@ -3649,13 +3935,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (!r.ok) { l.monto = guardado; aviso(r.error, "error"); return; }
     falta = r.faltaUsd;
     if (falta <= 0) { l.monto = guardado; aviso("Con las otras formas de pago ya está completo."); return; }
-    if (l.moneda !== "USD" && !(+estado.ajustes.tasas[l.moneda] > 0)) { l.monto = guardado; abrirTasa(function () { pintarCobrar(); }); return; }
-    monto = l.moneda === "USD" ? falta : M.equivalentes(estado, falta)[l.moneda];
+    if (l.moneda !== BASE() && !(+estado.ajustes.tasas[l.moneda] > 0)) { l.monto = guardado; abrirTasa(function () { pintarCobrar(); }); return; }
+    monto = l.moneda === BASE() ? falta : M.equivalentes(estado, falta)[l.moneda];
     for (k = 0; k < 3; k++) { // por si el redondeo deja un centavo suelto
       l.monto = montoTexto(monto, l.moneda);
       r = calculoCobro();
       if (!r.ok || r.cubre) break;
-      monto += l.moneda === "USD" ? r.faltaUsd : M.equivalentes(estado, r.faltaUsd)[l.moneda];
+      monto += l.moneda === BASE() ? r.faltaUsd : M.equivalentes(estado, r.faltaUsd)[l.moneda];
     }
     pintarCobroLineas(); pintarCobroResumen();
     var b = $("cobroRegistrar");
@@ -3663,12 +3949,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   }
   // «Falta la referencia del Pago Móvil»: con qué palabras se nombra cada método en ese aviso.
   var DEL_METODO = { pago_movil: "del Pago Móvil", transferencia_bs: "de la transferencia", zelle: "del Zelle", binance: "del pago por Binance/USDT", nequi: "del Nequi/Bancolombia", punto: "del punto de venta" };
+  var DEL_METODO_CO = { nequi: "del Nequi", bancolombia: "de la transferencia de Bancolombia", daviplata: "del Daviplata" };
   // La primera línea que no es efectivo, tiene monto y va sin referencia (o -1).
   function lineaSinReferencia() {
     var ls = ui.cobro.lineas, i, m;
     for (i = 0; i < ls.length; i++) {
       m = metodoDe(ls[i].metodo);
-      if (m && !m.efectivo && String(ls[i].monto || "").trim() && !String(ls[i].ref || "").trim()) return i;
+      if (m && M.pideReferencia(m.id) && String(ls[i].monto || "").trim() && !String(ls[i].ref || "").trim()) return i;
     }
     return -1;
   }
@@ -3689,8 +3976,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     }
     // Un vuelto mayor que el precio casi siempre es un error de dedo (o una cédula que cayó en el monto).
     if (r.vuelto && r.vuelto.usd > r.precioUsd && !vueltoConfirmado) {
-      var recibe = r.lineas.map(function (l) { return M.fmtDinero(l.monto, l.moneda); }).join(" + ");
-      confirmar("¿Seguro?", "Recibes " + recibe + " por un plan de " + M.fmtDinero(r.precioUsd, "USD") + " y das " + M.fmtDinero(r.vuelto.monto, r.vuelto.moneda) + " de vuelto. Revisa el monto.",
+      var recibe = r.lineas.map(function (l) { return dinero(l.monto, l.moneda); }).join(" + ");
+      confirmar("¿Seguro?", "Recibes " + recibe + " por un plan de " + dinero(r.precioUsd) + " y das " + dinero(r.vuelto.monto, r.vuelto.moneda) + " de vuelto. Revisa el monto.",
         "Sí, registrar", function () { registrarCobro(true); enfocarCobro(); }, true);
       return;
     }
@@ -3706,7 +3993,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var sinRef = sinReferencia ? -1 : lineaSinReferencia();
     if (sinRef >= 0) {
       var ml = ui.cobro.lineas[sinRef].metodo;
-      abrirModal(cabModal("Falta la referencia") + "<p><strong>Falta la referencia " + esc(DEL_METODO[ml] || "de " + nombreMetodo(ml)) + ".</strong> Sin referencia el dueño no puede comprobarlo en el banco.</p>" +
+      abrirModal(cabModal("Falta la referencia") + "<p><strong>Falta la referencia " + esc((CO() && DEL_METODO_CO[ml]) || DEL_METODO[ml] || "de " + nombreMetodo(ml)) + ".</strong> Sin referencia el dueño no puede comprobarlo en el banco.</p>" +
         '<div class="botones"><button type="button" class="btn btn-primario" data-accion="cobro-poner-ref" data-i="' + sinRef + '" data-foco>Poner la referencia</button>' +
         '<button type="button" class="btn" data-accion="cobro-sin-ref">Registrar sin referencia</button></div>', { tipo: "sin-ref", i: sinRef });
       return;
@@ -3729,7 +4016,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       "<dt>Fecha</dt><dd>" + esc(M.fmtFecha(p.fecha)) + " · " + esc(p.hora) + "</dd>";
     p.lineas.forEach(function (l, i) {
       var sub = [];
-      if (l.moneda !== "USD" && l.tasa) sub.push("Tasa " + M.fmtTasa(l.tasa));
+      if (l.moneda !== BASE() && l.tasa) sub.push("Tasa " + M.fmtTasa(l.tasa));
       if (l.referencia) sub.push("Ref. " + l.referencia);
       f += "<dt>" + (i === 0 ? "Pagó" : "") + "</dt><dd>" + esc(nombreMetodo(l.metodo)) + " " + dinero(l.monto, l.moneda) + (sub.length ? "<small>" + esc(sub.join(" · ")) + "</small>" : "") + "</dd>";
     });
@@ -3770,13 +4057,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function pintarVencidos() {
     var l = M.listaVencidos(estado, hoy()), n = +estado.ajustes.diasPronto || 0;
     if (!estado.socios.length) {
-      $("vencidosCuerpo").innerHTML = '<div class="barra-acciones"><h1>Vencidos</h1></div>' + vacioGrande("reloj", "Aquí verás a quién cobrarle",
-        "Cuando tengas socios, esta lista te dice quién se venció y a quién se le vence en estos días, con el mensaje de WhatsApp listo para enviar.", BOTONES_EMPEZAR, true);
+      $("vencidosCuerpo").innerHTML = vocHtml('<div class="barra-acciones"><h1>Vencidos</h1></div>' + vacioGrande("reloj", "Aquí verás a quién cobrarle",
+        "Cuando tengas socios, esta lista te dice quién se venció y a quién se le vence en estos días, con el mensaje de WhatsApp listo para enviar.", BOTONES_EMPEZAR, true));
       return;
     }
     if (!l.vencidos.length && !l.porVencer.length) {
-      $("vencidosCuerpo").innerHTML = '<div class="barra-acciones"><h1>Vencidos</h1></div>' + vacioGrande("ok", "Nadie debe nada",
-        "Todos tus socios están al día y a nadie se le vence " + (n === 0 ? "hoy" : n === 1 ? "mañana" : "en los próximos " + n + " días") + ". Cuando alguien se venza, sale aquí con su botón para avisarle por WhatsApp.", "", false);
+      $("vencidosCuerpo").innerHTML = vocHtml('<div class="barra-acciones"><h1>Vencidos</h1></div>' + vacioGrande("ok", "Nadie debe nada",
+        "Todos tus socios están al día y a nadie se le vence " + (n === 0 ? "hoy" : n === 1 ? "mañana" : "en los próximos " + n + " días") + ". Cuando alguien se venza, sale aquí con su botón para avisarle por WhatsApp.", "", false));
       return;
     }
     var h = '<div class="barra-acciones"><h1>Vencidos</h1></div><div class="tarjeta"><div class="ayuda">Total por cobrar a los vencidos</div><div class="total-grande">' + dinero(l.totalPorCobrarUsd) +
@@ -3786,13 +4073,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       (n === 0 ? "Vencen hoy" : "Vencen en " + plural(n, "día", "días") + " o menos") + " (" + l.porVencer.length + ")</h2>" +
       (l.porVencer.length ? l.porVencer.map(filaCobranza).join("") : '<p class="vacio">Nadie vence en estos días.</p>') + "</div></div>";
     h += '<p class="ayuda">El mensaje de WhatsApp se cambia en Ajustes.</p>';
-    $("vencidosCuerpo").innerHTML = h;
+    $("vencidosCuerpo").innerHTML = vocHtml(h);
   }
 
   // ------------------------------------------------------------------ CAJA
   function firmado(c, m) { return c < 0 ? '<span class="neg">− ' + dinero(-c, m) + "</span>" : dinero(c, m); }
+  // Colombia: una sola moneda. Sin la columna de la conversión, sin «Por moneda» y sin la nota de la tasa.
+  function tablaMetodosCO(c) {
+    // en pesos la última columna dice «Total» (en el teléfono solo se ven Método y esa: «Queda» no se entendía)
+    var h = '<div class="tabla-caja"><table class="tabla"><thead><tr><th>Método</th><th class="num solo-ancho">Recibido</th><th class="num solo-ancho">Vuelto</th><th class="num">Total</th></tr></thead><tbody>';
+    c.porMetodo.forEach(function (x) {
+      var soloVuelto = !x.recibido && x.vuelto;
+      h += "<tr><td>" + (soloVuelto ? "Vuelto dado <small>(" + esc(x.nombre) + ")</small>" : esc(x.nombre)) + '</td><td class="num solo-ancho">' + dinero(x.recibido, x.moneda) + '</td><td class="num solo-ancho">' +
+        (x.vuelto ? dinero(x.vuelto, x.moneda) : "—") + '</td><td class="num"><strong>' + firmado(x.neto, x.moneda) + "</strong></td></tr>";
+    });
+    return h + '<tr class="total"><td>' + (c.dias ? "Total del mes" : "Total del día") + '</td><td class="solo-ancho"></td><td class="solo-ancho"></td><td class="num">' + dinero(c.totalUsd) + "</td></tr></tbody></table></div>";
+  }
   function tablaMetodos(c) {
     if (!c.porMetodo.length) return '<p class="vacio">No se registraron cobros.</p>';
+    if (CO()) return tablaMetodosCO(c);
     var h = '<div class="tabla-caja"><table class="tabla"><thead><tr><th>Método</th><th class="num solo-ancho">Recibido</th><th class="num solo-ancho">Vuelto</th><th class="num">Queda</th><th class="num">En USD</th></tr></thead><tbody>';
     c.porMetodo.forEach(function (x) {
       // Una fila que solo es vuelto (salió plata) se lee como resta: «Vuelto dado en efectivo Bs  − Bs 71,75».
@@ -3818,7 +4117,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var l = M.pagosPorVerificar(estado, { desde: fecha, hasta: fecha });
     var faltan = l.filter(function (x) { return !x.verificado; }).length, vistos = l.length - faltan;
     var h = '<div class="verificar"><h3>Pagos por verificar en el banco (' + faltan + ")" + (vistos ? ' <small class="ayuda">· ' + plural(vistos, "ya verificado", "ya verificados") + "</small>" : "") + "</h3>";
-    if (!l.length) h += '<p class="vacio">Ese día no hubo pagos por Pago Móvil, transferencia, Zelle, Binance ni punto.</p>';
+    if (!l.length) h += '<p class="vacio">' + (CO() ? "Ese día no hubo pagos por Nequi, Bancolombia ni Daviplata." : "Ese día no hubo pagos por Pago Móvil, transferencia, Zelle, Binance ni punto.") + "</p>";
     else h += '<ul class="lista-verificar">' + l.map(function (x) { return filaVerificar(x, false); }).join("") + "</ul>";
     var ant = M.pagosPorVerificar(estado, { desde: M.sumarDias(fecha, -7), hasta: M.sumarDias(fecha, -1) }).filter(function (x) { return !x.verificado; });
     if (ant.length) {
@@ -3826,7 +4125,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         (ant.length === 1 ? "Queda 1 pago de días anteriores sin verificar" : "Quedan " + ant.length + " pagos de días anteriores sin verificar") + (ui.caja.anteriores ? " ▲" : " ▼") + "</button>";
       if (ui.caja.anteriores) h += '<ul class="lista-verificar">' + ant.map(function (x) { return filaVerificar(x, true); }).join("") + "</ul>";
     }
-    h += '<p class="ayuda">Busca en tu banco un movimiento con esa referencia y ese monto. Un capture se puede falsificar; el movimiento en el banco, no.</p></div>';
+    h += '<p class="ayuda">' + (CO() ? "Busca en Nequi o en el banco un movimiento con esa referencia y ese monto. Un pantallazo se puede falsificar; el movimiento en Nequi o en el banco, no."
+      : "Busca en tu banco un movimiento con esa referencia y ese monto. Un capture se puede falsificar; el movimiento en el banco, no.") + "</p></div>";
     return h;
   }
   // Marcar o desmarcar es cosa del dueño: si hay PIN se pide una sola vez mientras se está en la Caja.
@@ -3867,7 +4167,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         "<h2>" + esc(mayus(fechaLarga(c.fecha))) + (esHoy ? " (hoy)" : "") + "</h2>";
       if (vacioDia) {
         h += '<div class="vacio-grande" style="padding:18px 8px 8px"><div class="vg-ic neutro">' + icono("caja") + "</div><h2>" + (esHoy ? "Todavía no hay movimiento hoy" : "Ese día no hubo movimiento") + "</h2>" +
-          "<p>Cada entrada en la Puerta y cada cobro aparecen aquí al momento, sumados en dólares y en bolívares, listos para mandárselos al dueño.</p>" +
+          "<p>Cada entrada en la Puerta y cada cobro aparecen aquí al momento, sumados" + (CO() ? "" : " en dólares y en bolívares") + ", listos para mandárselos al dueño.</p>" +
           (!estado.socios.length ? '<div class="botones">' + BOTONES_EMPEZAR + "</div>" : esHoy ? '<div class="botones"><button type="button" class="btn btn-primario" data-ir="cobrar">Ir a Cobrar</button></div>' : "") + "</div></div>";
       } else {
       h += '<div class="cifras cuatro">' +
@@ -3902,7 +4202,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     if (estado.entradas.length) h += '<div class="tarjeta"><h2>Contador de la puerta</h2><p class="ayuda">Socios que llegaron con la mensualidad vencida y que la recepción vio gracias a la puerta.</p><div class="dos-col">' +
       bloqueContador("Esta semana", M.contadorSemana(estado, h0)) + bloqueContador("Este mes", M.contadorMes(estado, h0)) +
       '</div><div class="botones"><button type="button" class="btn" data-accion="contador-copiar">Copiar para el dueño</button></div></div>';
-    $("cajaCuerpo").innerHTML = h;
+    $("cajaCuerpo").innerHTML = vocHtml(h);
   }
 
   // ------------------------------------------------------------------ AJUSTES
@@ -3928,18 +4228,19 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       '<h3>Empezar de cero</h3><div class="botones" style="margin-top:0"><button type="button" class="btn btn-peligro" data-accion="borrar-todo">Borrar todos los datos</button></div></div>';
 
     // gimnasio y reglas
-    var prefijos = [["+58", "+58 Venezuela"], ["+57", "+57 Colombia"]];
-    if (a.prefijo !== "+58" && a.prefijo !== "+57") prefijos.push([a.prefijo, a.prefijo]);
+    var co = CO(), prefijos = co ? [["+57", "+57 Colombia"]] : [["+58", "+58 Venezuela"], ["+57", "+57 Colombia"]];
+    if (co ? a.prefijo !== "+57" : a.prefijo !== "+58" && a.prefijo !== "+57") prefijos.push([a.prefijo, a.prefijo]);
+    if (ofrecerPais()) h += tarjetaPais();
     h += '<div class="tarjeta"><h2>Gimnasio y reglas</h2><form data-form="ajustes-general">' + campoTexto("ajGimnasio", "Nombre del gimnasio", a.gimnasio) +
       '<div class="fila-campos"><div class="campo"><label for="ajPrefijo">Prefijo telefónico</label><select id="ajPrefijo">' +
       prefijos.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (p[0] === a.prefijo ? " selected" : "") + ">" + esc(p[1]) + "</option>"; }).join("") + "</select></div>" +
       '<div class="campo"><label for="ajPronto">Avisar «vence pronto» (días antes)</label><input id="ajPronto" type="number" inputmode="numeric" min="0" max="60" value="' + esc(a.diasPronto) + '"></div></div>' +
       '<div class="fila-campos"><div class="campo"><label for="ajGracia">Días de gracia al renovar</label><input id="ajGracia" type="number" inputmode="numeric" min="0" max="365" value="' + esc(a.diasGracia) + '">' +
       '<p class="ayuda">Si paga dentro de esos días, el plan cuenta desde que vencía; si tarda más, desde el día del pago.</p></div>' +
-      '<div class="campo"><label for="ajRecargo">Recargo si paga en bolívares (%)</label><input id="ajRecargo" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(a.recargoBs).replace(".", ",")) + '"></div></div>' +
+      (co ? "</div>" : '<div class="campo"><label for="ajRecargo">Recargo si paga en bolívares (%)</label><input id="ajRecargo" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(a.recargoBs).replace(".", ",")) + '"></div></div>' +
       "<h3>Monedas</h3>" + '<label class="marcar"><input type="checkbox" checked disabled>Dólares (siempre)</label>' +
       '<label class="marcar"><input type="checkbox" id="ajBs"' + (a.monedas.Bs ? " checked" : "") + ">Bolívares</label>" +
-      '<label class="marcar"><input type="checkbox" id="ajCop"' + (a.monedas.COP ? " checked" : "") + ">Pesos colombianos</label>" +
+      '<label class="marcar"><input type="checkbox" id="ajCop"' + (a.monedas.COP ? " checked" : "") + ">Pesos colombianos</label>") +
       '<div class="botones"><button type="submit" class="btn btn-primario">Guardar</button></div></form></div>';
 
     // apariencia: color de la marca y tema (se guardan al tocar)
@@ -3954,7 +4255,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       '<p class="ayuda">«Como el equipo» se pone oscuro cuando el teléfono o la computadora están en modo oscuro. El recibo impreso sale siempre en claro.</p></div>';
 
     // tasa
-    var monedas = M.monedasActivas(estado).filter(function (m) { return m !== "USD"; });
+    var monedas = M.monedasActivas(estado).filter(function (m) { return m !== BASE(); });
     if (monedas.length) {
       h += '<div class="tarjeta"><h2>Tasa de hoy</h2>';
       monedas.forEach(function (m) {
@@ -3980,7 +4281,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     h += '<div class="tarjeta"><h2>Mensajes de WhatsApp</h2><form data-form="ajustes-mensajes">' +
       '<div class="campo"><label for="ajMsjVencido">Para los vencidos</label><textarea id="ajMsjVencido" rows="4">' + esc(a.mensajeWhatsApp) + "</textarea></div>" +
       '<div class="campo"><label for="ajMsjPronto">Para los que vencen pronto</label><textarea id="ajMsjPronto" rows="4">' + esc(a.mensajePorVencer) + "</textarea></div>" +
-      '<p class="ayuda">Se rellenan solos: {nombre} {dias} {monto} {gimnasio} {fecha} {plan} {cuando} (por ejemplo «vence mañana» o «venció ayer»). También {monto_usd} y {monto_bs}.</p>' +
+      '<p class="ayuda">Se rellenan solos: {nombre} {dias} {monto} {gimnasio} {fecha} {plan} {cuando} (por ejemplo «vence mañana» o «venció ayer»).' + (co ? "" : " También {monto_usd} y {monto_bs}.") + "</p>" +
       '<div class="botones"><button type="submit" class="btn btn-primario">Guardar mensajes</button></div></form></div>';
 
     // PIN
@@ -3994,14 +4295,43 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
 
     h += firma("versión 1 · " + (DEMO ? "demo" : ui.almacen === "bd" ? "datos guardados en este navegador" : ui.almacen === "ls" ? "datos guardados en este navegador (modo sencillo)" : "sin almacenamiento"));
     h += "</div></div>";
-    $("ajustesCuerpo").innerHTML = h;
+    $("ajustesCuerpo").innerHTML = vocHtml(h);
+  }
+  // País del gimnasio: se elige con un toque; queda bloqueado en cuanto hay un cobro o una entrada.
+  function tarjetaPais() {
+    var co = CO(), bloq = paisBloqueado(), dis = bloq ? " disabled" : "";
+    return '<div class="tarjeta" id="ajPais"><h2 id="ajPaisTit">País del gimnasio</h2><div class="chips" role="group" aria-labelledby="ajPaisTit">' +
+      '<button type="button" class="chip" data-accion="pais-elegir" data-p="CO" aria-pressed="' + co + '"' + dis + ">Colombia (pesos)</button>" +
+      '<button type="button" class="chip" data-accion="pais-elegir" data-p="VE" aria-pressed="' + !co + '"' + dis + ">" + (co ? "Venezuela" : "Venezuela (dólares y bolívares)") + "</button></div>" +
+      '<p class="ayuda">' + (bloq ? textoPaisBloqueado()
+        : co ? "En Colombia todo se cobra en pesos: Efectivo, Nequi, Bancolombia, Daviplata y Datáfono." : "En Colombia todo se cobra en pesos, con Nequi, Bancolombia, Daviplata y Datáfono.") + "</p></div>";
+  }
+  // El mismo texto en la tarjeta y en el aviso al tocar el botón (revisión del 29/11: antes el aviso hablaba de usted).
+  function textoPaisBloqueado() {
+    return "Ya hay cobros o entradas registrados" + (CO() ? " en pesos" : "") + ": el país no se puede cambiar. Para empezar en el otro país, guarda un respaldo y usa «Borrar todos los datos».";
+  }
+  function elegirPais(p) {
+    if (p !== "VE" && p !== "CO" || !estado) return;
+    if (p === (CO() ? "CO" : "VE")) { aviso(p === "CO" ? "El gimnasio ya está en pesos colombianos." : "El gimnasio ya está en modo Venezuela.", "ok"); return; }
+    if (paisBloqueado()) { M.cambiarPais(estado, p); aviso(textoPaisBloqueado(), "error"); return; }
+    confirmar(p === "CO" ? "Gimnasio en Colombia" : "Gimnasio en Venezuela",
+      p === "CO" ? "La app queda en pesos colombianos: una sola moneda, con Efectivo, Nequi, Bancolombia, Daviplata y Datáfono. Los planes y los mensajes de fábrica pasan a los de Colombia."
+        : "La app queda en el modo de Venezuela. Los planes y los mensajes de fábrica pasan a los de allá.",
+      p === "CO" ? "Sí, en pesos" : "Sí, en Venezuela", function () {
+        var r = M.cambiarPais(estado, p);
+        if (!aplicar(r)) return;
+        ui.cobro = null;
+        pintar();
+        aviso(p === "CO" ? "Listo: el gimnasio cobra en pesos colombianos." : "Listo: el gimnasio está en modo Venezuela.", "ok");
+        if (r.revisarPlanes) aviso(p === "CO" ? "Revisa los precios de los planes: ahora se leen en pesos." : "Revisa los precios de los planes: ahora se leen en dólares.");
+      });
   }
   function abrirPlan(id) {
     var p = id ? M.planDe(estado, id) : null;
     abrirModal(cabModal(p ? "Editar plan" : "Agregar plan") + '<form data-form="plan">' + campoTexto("plNombre", "Nombre del plan", p ? p.nombre : "", " data-foco") +
       '<div class="fila-campos"><div class="campo"><label for="plCantidad">Dura</label><input id="plCantidad" type="number" inputmode="numeric" min="1" value="' + esc(p ? p.cantidad : 1) + '"></div>' +
       '<div class="campo"><label for="plTipo">Unidad</label><select id="plTipo"><option value="meses"' + (!p || p.tipo === "meses" ? " selected" : "") + '>meses calendario</option><option value="dias"' + (p && p.tipo === "dias" ? " selected" : "") + ">días</option></select></div>" +
-      '<div class="campo"><label for="plPrecio">Precio en USD</label><input id="plPrecio" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p ? montoTexto(p.precioUsd, "USD") : "") + '"></div></div>' +
+      '<div class="campo"><label for="plPrecio">Precio en ' + (CO() ? "pesos" : "USD") + '</label><input id="plPrecio" type="text" inputmode="' + (CO() ? "numeric" : "decimal") + '" autocomplete="off" value="' + esc(p ? montoTexto(p.precioUsd, BASE()) : "") + '"></div></div>' +
       '<p class="ayuda">Un plan de 1 mes pagado el 31 de enero vence el último día de febrero. Cambiar el precio no altera los pagos ya registrados.</p>' +
       '<div class="botones"><button type="submit" class="btn btn-primario">Guardar plan</button><button type="button" class="btn" data-accion="modal-cerrar">Cancelar</button></div></form>', { tipo: "plan", id: p ? p.id : "" });
   }
@@ -4012,6 +4342,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     var c = previa.conteo, hay = estado.socios.length || estado.pagos.length || estado.entradas.length;
     var resumen = plural(c.socios, "socio", "socios") + ", " + plural(c.pagos, "pago", "pagos") + " y " + plural(c.entradas, "entrada", "entradas");
     var deOtro = previa.gimnasio && previa.gimnasio !== estado.ajustes.gimnasio && hay;
+    // Un respaldo de otro país deja la app en el modo de ese respaldo (cada monto se lee con su propio país).
+    var otroPais = previa.pais && previa.pais !== (CO() ? "CO" : "VE") ? (previa.pais === "CO"
+      ? "¡Atención! Ese respaldo es de un gimnasio en pesos (Colombia). Al restaurarlo, la app queda en pesos. "
+      : "¡Atención! Ese respaldo es de un gimnasio de Venezuela. Al restaurarlo, la app queda en el modo de Venezuela. ") : "";
     var seguir = function () {
       pedirPin("Para restaurar un respaldo hace falta el PIN del dueño.", function (pin) {
         var r = M.restaurarRespaldo(texto, estado, pin, op);
@@ -4027,7 +4361,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         aviso("Respaldo restaurado: " + resumen + ".", "ok");
       });
     };
-    if (hay) confirmar("Restaurar respaldo", (deOtro ? "¡Atención! Ese respaldo es de «" + previa.gimnasio + "» y este equipo es de «" + estado.ajustes.gimnasio + "». " : "") +
+    if (hay || otroPais) confirmar("Restaurar respaldo", otroPais + (deOtro ? "¡Atención! Ese respaldo es de «" + previa.gimnasio + "» y este equipo es de «" + estado.ajustes.gimnasio + "». " : "") +
       (/DEMO/.test(previa.gimnasio || "") && !DEMO ? "¡Atención! Ese respaldo parece de la demostración (datos de ejemplo). " : "") +
       "Los datos de este equipo (" + plural(estado.socios.length, "socio", "socios") + ", " + plural(estado.pagos.length, "pago", "pagos") +
       ") se reemplazan por los del respaldo de «" + (previa.gimnasio || "sin nombre") + "»" + (previa.creado ? " del " + M.fmtFecha(previa.creado.slice(0, 10)) : "") + " (" + resumen + "). " +
@@ -4203,6 +4537,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       cambiarApariencia({ tema: id }, DEMO ? "Tema: " + (n || id) + " (en tu copia queda guardado)." : "Tema guardado: " + (n || id) + ".");
     },
     "tasa-luego": function () { ACCIONES["modal-cerrar"](); },
+    "pais-elegir": function (el) { elegirPais(attr(el, "p")); },
     "pago-comprobante": function (el) { abrirComprobante(attr(el, "id")); },
     "pago-anular": function (el) { abrirAnular(attr(el, "id")); },
     "copiar-comprobante": function (el) { copiar(M.comprobante(estado, attr(el, "id")), "Comprobante copiado. Ya puedes pegarlo en WhatsApp."); },
@@ -4260,7 +4595,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       if (!a) return;
       try { a.value = ""; a.click(); } catch (e) { aviso("Este navegador no dejó abrir tus archivos. Prueba desde Chrome.", "error"); }
     },
-    "csv-socios": function () { descargar("socios-" + hoy() + ".csv", M.csvSocios(estado, hoy()), "text/csv;charset=utf-8"); },
+    "csv-socios": function () { descargar((CO() ? "afiliados-" : "socios-") + hoy() + ".csv", M.csvSocios(estado, hoy()), "text/csv;charset=utf-8"); },
     "csv-pagos": function () { descargar("pagos-" + hoy() + ".csv", M.csvPagos(estado), "text/csv;charset=utf-8"); },
     "csv-entradas": function () { descargar("entradas-" + hoy() + ".csv", M.csvEntradas(estado), "text/csv;charset=utf-8"); },
     "borrar-todo": function () { abrirBorrar(); },
@@ -4345,7 +4680,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       pintar();
     },
     "ajustes-general": function () {
-      var r = M.cambiarAjustes(estado, {
+      // En Colombia no hay monedas ni recargo que mandar (ni esos campos en pantalla).
+      var r = M.cambiarAjustes(estado, CO() ? {
+        gimnasio: val("ajGimnasio"), prefijo: val("ajPrefijo"), diasPronto: parseInt(val("ajPronto"), 10), diasGracia: parseInt(val("ajGracia"), 10)
+      } : {
         gimnasio: val("ajGimnasio"), prefijo: val("ajPrefijo"), monedas: { Bs: marcado("ajBs"), COP: marcado("ajCop") },
         diasPronto: parseInt(val("ajPronto"), 10), diasGracia: parseInt(val("ajGracia"), 10), recargoBs: val("ajRecargo").trim() || "0"
       });
@@ -4390,7 +4728,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       if (!l || !m) return;
       l.metodo = m.id;
       if (m.monedas.indexOf(l.moneda) < 0) { l.moneda = m.monedas[0]; l.monto = ""; }
-      if (m.efectivo) l.ref = "";
+      if (!M.pideReferencia(m.id)) l.ref = ""; // efectivo y datáfono no llevan referencia
       pintarCobroLineas(); pintarCobroResumen();
     },
     "cobro-moneda": function (el) {
@@ -4521,7 +4859,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
   function barra(html) {
     var b = $("barraGuardado");
     if (!b) return;
-    b.innerHTML = html;
+    b.innerHTML = vocHtml(html);
     b.hidden = !html;
   }
   function falloGuardado() {
@@ -4560,8 +4898,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     ui.crudo = crudo;
     var a = $("arranque");
     a.hidden = false;
-    a.innerHTML = '<div class="alerta fuerte" style="text-align:left;max-width:640px;margin:0 auto"><h2>No se pudieron abrir los datos de este equipo</h2><p>' + esc(error) +
-      '</p><p>No se ha borrado nada. Descarga los datos tal como están y pide ayuda antes de seguir.</p><div class="botones"><button type="button" class="btn btn-primario" data-accion="crudo-descargar">Descargar los datos</button></div></div>';
+    a.innerHTML = vocHtml('<div class="alerta fuerte" style="text-align:left;max-width:640px;margin:0 auto"><h2>No se pudieron abrir los datos de este equipo</h2><p>' + esc(error) +
+      '</p><p>No se ha borrado nada. Descarga los datos tal como están y pide ayuda antes de seguir.</p><div class="botones"><button type="button" class="btn btn-primario" data-accion="crudo-descargar">Descargar los datos</button></div></div>');
   }
   function arrancar() {
     try { ui.tactil = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { ui.tactil = false; }
@@ -4592,14 +4930,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
       // «Demo espejo»: ?g=Nombre en la dirección pone el nombre de ese gimnasio (solo en la demo).
       var nombreDemo = "";
       try { nombreDemo = typeof window.GAD_DEMO_NOMBRE === "function" ? window.GAD_DEMO_NOMBRE(window.location && window.location.search) : ""; } catch (e) { nombreDemo = ""; }
-      estado = window.GAD_DEMO_DATOS(M, ahora(), nombreDemo);
+      estado = window.GAD_DEMO_DATOS(M, ahora(), nombreDemo, { pais: PAIS || "VE" }); // demo-co.html nace en pesos sin depender de la dirección
       // ?color=azul (con ?g=) muestra la demo con el color del gimnasio; un color que no está en la lista se ignora.
       var colorDemo = "";
       try { colorDemo = M.colorDeDireccion(window.location && window.location.search); } catch (e) { colorDemo = ""; }
       if (colorDemo) { var rc = M.cambiarApariencia(estado, { color: colorDemo }); if (rc.ok) estado = rc.estado; }
       if (nombreDemo) {
         var franja = document.getElementById("franjaDemo");
-        if (franja) franja.textContent = "DEMO — datos de ejemplo para " + nombreDemo;
+        if (franja) franja.textContent = (PAIS === "CO" ? "DEMO en pesos — datos de ejemplo para " : "DEMO — datos de ejemplo para ") + nombreDemo;
         try { document.title = nombreDemo + " · DEMO"; } catch (e) {}
       }
       arrancar();
@@ -4613,7 +4951,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
         var m = M.migrar(res.estado);
         if (!m.ok) { bloquear(m.error, res.estado); return; }
         estado = m.estado;
-      } else estado = M.nuevoEstado();
+      } else estado = M.nuevoEstado(PAIS || "VE"); // con datos guardados manda el país de esos datos, no el del archivo
       ui.marca = ui.marcaInicial;
       if (!ui.marca) { ui.marca = { primera: ahora(), socios: estado.socios.length, visto: ahora() }; Almacen.ponerMarca(ui.marca); }
       pedirPersistencia();
@@ -4628,7 +4966,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Motor;</sc
     interno: {
       ui: ui, estado: function () { return estado; }, ir: ir, pintar: pintar,
       acciones: ACCIONES, formularios: FORMS, entradas: ENTRADAS, cambios: CAMBIOS,
-      tecla: alTecla, consultar: puertaConsultar
+      tecla: alTecla, consultar: puertaConsultar, vocHtml: vocHtml
     }
   };
 

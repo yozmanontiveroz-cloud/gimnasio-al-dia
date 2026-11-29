@@ -1,9 +1,9 @@
 /* Gimnasio al Día — service worker de la versión instalable.
    Guarda la app en el equipo en la primera visita para que después abra aunque no haya conexión.
    Solo sirve archivos de su misma carpeta; los datos del gimnasio no pasan por aquí. */
-var VERSION = "fa456ea611c8";
+var VERSION = "67402d921e01";
 var CACHE = "gimnasio-al-dia-" + VERSION;
-var ARCHIVOS = ["index.html", "demo.html", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
+var ARCHIVOS = ["demo-co.html", "demo.html", "icono-192.png", "icono-512.png", "index-co.html", "index.html", "manifest-co.webmanifest", "manifest.webmanifest"];
 
 self.addEventListener("install", function (ev) {
   ev.waitUntil(caches.open(CACHE).then(function (c) {
@@ -30,7 +30,7 @@ self.addEventListener("fetch", function (ev) {
     return c.match(pedido, { ignoreSearch: true }).then(function (guardado) {
       if (guardado) return guardado;
       return fetch(pedido).then(function (r) { return r; }, function () {
-        if (pedido.mode === "navigate") return c.match("index.html");
+        if (pedido.mode === "navigate") return c.match(url.pathname.indexOf("-co") >= 0 ? "index-co.html" : "index.html");
         return new Response("", { status: 504, statusText: "Sin conexión" });
       });
     });
